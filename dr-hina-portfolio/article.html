@@ -1,0 +1,172 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Medical Article | Dr. Hina Murtaza</title>
+  <meta name="description" content="Medical information from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi, Pakistan.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://dr-hina-portfolio.abdullahweb101.workers.dev/article.html">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .article-page{max-width:900px;margin:50px auto;padding:24px}
+    .article-page h1{font-size:clamp(30px,5vw,46px);line-height:1.2}
+    .article-cover{width:100%;max-height:440px;object-fit:cover;border-radius:16px;margin:20px 0}
+    .article-content{font-size:17px;line-height:1.85;overflow-wrap:anywhere}
+    .article-content h1,.article-content h2,.article-content h3{line-height:1.3;margin:28px 0 12px}
+    .article-content img{max-width:100%;height:auto;border-radius:12px}
+    .article-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+    .article-content th,.article-content td{border:1px solid #cbd5df;padding:10px;text-align:left}
+    .article-content blockquote{border-left:4px solid #2b9b9a;padding:10px 18px;margin:20px 0;background:#edf7f7}
+    .article-content a{overflow-wrap:anywhere}
+    .article-meta{opacity:.7;font-size:14px}
+    .article-back{display:inline-block;margin-bottom:20px}
+    #articleError{padding:30px;border-radius:12px}
+  </style>
+</head>
+<body>
+  <main class="article-page">
+    <a class="article-back" href="index.html#blogs">← Back to Articles</a>
+    <article id="articleContainer">
+      <p>Loading article...</p>
+    </article>
+    <div id="articleError" hidden>
+      <h2>Article not found</h2>
+      <p>This article may have been removed or is not published.</p>
+      <a href="index.html#blogs">Return to website</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (async function () {
+      const container = document.getElementById("articleContainer");
+      const errorBox = document.getElementById("articleError");
+
+      function escapeHTML(value) {
+        return String(value || "").replace(/[&<>"']/g, function (c) {
+          return {
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+          }[c];
+        });
+      }
+
+      function safeBody(body) {
+        const value = String(body || "");
+        if (value.trim().startsWith("<")) {
+          return DOMPurify.sanitize(value, {
+            USE_PROFILES: { html: true },
+            ADD_ATTR: ["target", "rel"]
+          });
+        }
+        return escapeHTML(value).replace(/\n/g, "<br>");
+      }
+
+      try {
+        const slug = new URLSearchParams(location.search).get("slug");
+        if (!slug) throw new Error("Missing article slug.");
+
+        const client = window.supabase.createClient(
+          window.SUPABASE_URL,
+          window.SUPABASE_ANON_KEY
+        );
+
+        const { data, error } = await client
+          .from("content_items")
+          .select("title,excerpt,body,image_url,created_at,seo_title,seo_description,slug")
+          .eq("slug", slug)
+          .eq("is_published", true)
+          .single();
+
+        if (error || !data) throw error || new Error("Not found");
+
+        const title = data.seo_title || data.title;
+        const description = data.seo_description || data.excerpt ||
+          "Medical information from Dr. Hina Murtaza.";
+
+        document.title = title + " | Dr. Hina Murtaza";
+
+        let descriptionTag = document.querySelector('meta[name="description"]');
+        descriptionTag.setAttribute("content", description);
+
+        const canonicalUrl = location.origin + location.pathname + "?slug=" +
+          encodeURIComponent(data.slug);
+
+        document.querySelector('link[rel="canonical"]').href = canonicalUrl;
+
+        let ogTitle = document.createElement("meta");
+        ogTitle.setAttribute("property", "og:title");
+        ogTitle.content = title;
+        document.head.appendChild(ogTitle);
+
+        let ogDescription = document.createElement("meta");
+        ogDescription.setAttribute("property", "og:description");
+        ogDescription.content = description;
+        document.head.appendChild(ogDescription);
+
+        if (data.image_url) {
+          let ogImage = document.createElement("meta");
+          ogImage.setAttribute("property", "og:image");
+          ogImage.content = data.image_url;
+          document.head.appendChild(ogImage);
+        }
+
+        const image = data.image_url
+          ? `<img class="article-cover" src="${escapeHTML(data.image_url)}" alt="${escapeHTML(data.title)}">`
+          : "";
+
+        const date = data.created_at
+          ? new Date(data.created_at).toLocaleDateString()
+          : "";
+
+        container.innerHTML = `
+          <header>
+            <p class="article-meta">Dr. Hina Murtaza · ${escapeHTML(date)}</p>
+            <h1>${escapeHTML(data.title)}</h1>
+            ${data.excerpt ? `<p>${escapeHTML(data.excerpt)}</p>` : ""}
+          </header>
+          ${image}
+          <div class="article-content">${safeBody(data.body)}</div>
+          <footer>
+            <hr>
+            <p>Medical information by Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon, Rawalpindi, Pakistan.</p>
+            <a href="index.html#contact">Contact / Appointment</a>
+          </footer>
+        `;
+
+        const structuredData = {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": data.title,
+          "description": description,
+          "author": {
+            "@type": "Person",
+            "name": "Dr. Hina Murtaza"
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Dr. Hina Murtaza"
+          },
+          "datePublished": data.created_at,
+          "mainEntityOfPage": canonicalUrl,
+          "image": data.image_url || undefined
+        };
+
+        const schema = document.createElement("script");
+        schema.type = "application/ld+json";
+        schema.textContent = JSON.stringify(structuredData);
+        document.head.appendChild(schema);
+
+      } catch (error) {
+        console.error("Article loading error:", error);
+        container.hidden = true;
+        errorBox.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
