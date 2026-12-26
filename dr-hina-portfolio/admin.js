@@ -2,36 +2,50 @@
 (() => {
   "use strict";
 
-  const $ = (selector) => document.querySelector(selector);
+  const $ = (id) => document.getElementById(id);
 
-  const ready =
-    window.SUPABASE_URL &&
-    window.SUPABASE_ANON_KEY &&
-    !window.SUPABASE_URL.includes("PASTE_") &&
-    !window.SUPABASE_ANON_KEY.includes("PASTE_");
-
-  const db = ready && window.supabase
-    ? window.supabase.createClient(
-        window.SUPABASE_URL,
-        window.SUPABASE_ANON_KEY
-      )
-    : null;
-
-  const loginPanel = $("#loginPanel");
-  const dashboard = $("#dashboardPanel");
-
-  let currentView = "overview";
-  let checkingAdmin = false;
-
-  function message(selector, text, isError = false) {
-    const el = $(selector);
-    if (!el) return;
-    el.textContent = text;
-    el.classList.toggle("error", isError);
+  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+    console.error("Supabase configuration missing. Check config.js.");
+    if ($("loginMessage")) $("loginMessage").textContent =
+      "Configuration error. Please check config.js.";
+    return;
   }
 
-  function esc(value = "") {
-    return String(value).replace(/[&<>"']/g, (char) => ({
+  const db = window.supabase.createClient(
+    window.SUPABASE_URL,
+    window.SUPABASE_ANON_KEY
+  );
+
+  const quill = new Quill("#editor", {
+    theme: "snow",
+    placeholder: "Write the article here. Select text to format it...",
+    modules: {
+      toolbar: [
+        [{ header: [1, 2, 3, false] }],
+        ["bold", "italic", "underline", "strike"],
+        [{ list: "ordered" }, { list: "bullet" }],
+        [{ indent: "-1" }, { indent: "+1" }],
+        ["blockquote", "code-block"],
+        ["link", "image"],
+        [{ align: [] }],
+        [{ color: [] }, { background: [] }],
+        ["clean"]
+      ]
+    }
+  });
+
+  let currentUser = null;
+  let currentImageUrl = "";
+
+  function message(id, text, isError = false) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = isError ? "admin-error" : "admin-success";
+  }
+
+  function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
@@ -40,511 +54,495 @@
     })[char]);
   }
 
-  function date(value) {
-    return new Date(value).toLocaleDateString("en-PK", {
-      day: "numeric",
-      month: "short",
-      year: "numeric"
+  function cleanHtml(html) {
+    return DOMPurify.sanitize(html || "", {
+      USE_PROFILES: { html: true },
+      ADD_ATTR: ["target", "rel"]
     });
   }
 
-  function setLoading(button, loading, text = "Please wait...") {
-    if (!button) return;
-    if (loading) {
-      button.dataset.originalText = button.textContent;
-      button.disabled = true;
-      button.textContent = text;
-    } else {
-      button.disabled = false;
-      button.textContent =
-        button.dataset.originalText || button.textContent;
-    }
+  function slugify(value) {
+    return String(value || "")
+      .toLowerCase()
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 180);
+  }
+
+  function plainText(html) {
+    const temp = document.createElement("div");
+    temp.innerHTML = cleanHtml(html);
+    return (temp.textContent || "").trim();
   }
 
   function showView(view) {
-    const allowedViews = ["overview", "create", "manage", "reviews"];
-    if (!allowedViews.includes(view)) return;
-
-    currentView = view;
-
-    document.querySelectorAll(".admin-view").forEach((section) => {
-      section.hidden = true;
+    ["overview", "create", "manage", "reviews"].forEach((name) => {
+      const section = $(name + "View");
+      if (section) section.hidden = name !== view;
     });
-
-    const target = $(`#${view}View`);
-    if (target) target.hidden = false;
-
-    document.querySelectorAll(".admin-nav button").forEach((button) => {
-      button.classList.toggle("active", button.dataset.view === view);
-    });
-
-    const titles = {
-      overview: "Dashboard overview",
-      create: "Add new content",
-      manage: "Manage content",
-      reviews: "Patient reviews"
-    };
-
-    $("#viewTitle").textContent = titles[view];
 
     if (view === "manage") loadManage();
     if (view === "reviews") loadReviews();
+    if (view === "overview") refreshStats();
   }
 
-  // Dashboard navigation
-  document.querySelectorAll("[data-view]").forEach((button) => {
-    button.addEventListener("click", () => {
-      showView(button.dataset.view);
-    });
-  });
+  async function checkAdmin(user) {
+    const { data, error } = await db.rpc("is_portfolio_admin");
 
-  document.querySelectorAll("[data-go]").forEach((button) => {
-    button.addEventListener("click", () => {
-      showView(button.dataset.go);
-    });
-  });
+    if (error) {
+      console.error("Admin verification error:", error);
+      throw new Error("Admin verification failed: " + error.message);
+    }
 
-  // Verify authorization through the database function.
-  async function verifyAdmin(user) {
-    if (checkingAdmin) return;
-    checkingAdmin = true;
+    if (data !== true) {
+      throw new Error("This account is not authorised as the doctor administrator.");
+    }
+
+    currentUser = user;
+  }
+
+  function showDashboard() {
+    $("loginPanel").hidden = true;
+    $("dashboardPanel").hidden = false;
+    showView("overview");
+  }
+
+  function showLogin() {
+    $("dashboardPanel").hidden = true;
+    $("loginPanel").hidden = false;
+  }
+
+  async function verifyAndDisplay(user) {
+    try {
+      await checkAdmin(user);
+      showDashboard();
+    } catch (error) {
+      console.error(error);
+      showLogin();
+      message("loginMessage", error.message, true);
+    }
+  }
+
+  async function refreshStats() {
+    const [contentResult, reviewResult] = await Promise.all([
+      db.from("content_items").select("id,is_published"),
+      db.from("patient_reviews").select("id,is_approved")
+    ]);
+
+    if (contentResult.error) {
+      message("dashboardMessage", contentResult.error.message, true);
+      return;
+    }
+
+    if (reviewResult.error) {
+      message("dashboardMessage", reviewResult.error.message, true);
+      return;
+    }
+
+    const content = contentResult.data || [];
+    const reviews = reviewResult.data || [];
+
+    $("totalContent").textContent = content.length;
+    $("publishedContent").textContent =
+      content.filter((item) => item.is_published).length;
+
+    $("pendingReviews").textContent =
+      reviews.filter((review) => !review.is_approved).length;
+  }
+
+  async function uploadImage(file) {
+    if (!file) return currentImageUrl;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      throw new Error("Please select a JPG, PNG or WebP image.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Image must be smaller than 5 MB.");
+    }
+
+    const safeName = file.name
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "-");
+
+    const path = `${currentUser.id}/${Date.now()}-${safeName}`;
+
+    const { error } = await db.storage
+      .from("portfolio-media")
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (error) throw error;
+
+    const { data } = db.storage
+      .from("portfolio-media")
+      .getPublicUrl(path);
+
+    return data.publicUrl;
+  }
+
+  function resetForm() {
+    $("contentForm").reset();
+    $("editingId").value = "";
+    $("editorHeading").textContent = "Create New Content";
+    $("saveContentButton").textContent = "Save Content";
+    $("currentImage").textContent = "";
+    $("previewContent").innerHTML = "";
+    $("previewPanel").hidden = true;
+    currentImageUrl = "";
+    quill.setContents([]);
+    message("contentMessage", "");
+  }
+
+  function editContent(item) {
+    resetForm();
+
+    $("editingId").value = item.id;
+    $("contentType").value = item.type || "blog";
+    $("contentTitle").value = item.title || "";
+    $("contentExcerpt").value = item.excerpt || "";
+    $("seoTitle").value = item.seo_title || "";
+    $("seoDescription").value = item.seo_description || "";
+    $("contentSlug").value = item.slug || "";
+    $("publishNow").checked = !!item.is_published;
+
+    currentImageUrl = item.image_url || "";
+
+    if (currentImageUrl) {
+      $("currentImage").innerHTML =
+        `<p>Current featured image:</p><img src="${safeText(currentImageUrl)}" alt="" style="max-width:180px;border-radius:8px">`;
+    }
+
+    const body = item.body || "";
+    if (body.trim().startsWith("<")) {
+      quill.clipboard.dangerouslyPasteHTML(cleanHtml(body));
+    } else {
+      quill.setText(body);
+    }
+
+    $("editorHeading").textContent = "Edit Content";
+    $("saveContentButton").textContent = "Update Content";
+    showView("create");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveContent(event) {
+    event.preventDefault();
+    const button = $("saveContentButton");
+    button.disabled = true;
+    message("contentMessage", "Saving...");
 
     try {
-      const { data, error } = await db.rpc("is_portfolio_admin");
+      const title = $("contentTitle").value.trim();
+      const html = cleanHtml(quill.root.innerHTML);
+      const text = plainText(html);
 
-      if (error || data !== true) {
-        await db.auth.signOut();
+      if (!title) throw new Error("Please enter a title.");
+      if (!text) throw new Error("Please write the article content.");
 
-        loginPanel.hidden = false;
-        dashboard.hidden = true;
+      let slug = slugify($("contentSlug").value || title);
+      if (!slug) throw new Error("Please enter a valid article title or slug.");
 
-        message(
-          "#loginMessage",
-          error
-            ? "Admin verification failed. Check the database function and permissions."
-            : "This account is not authorised as the doctor administrator.",
-          true
-        );
+      const editingId = $("editingId").value;
 
-        return false;
+      // Check slug uniqueness, excluding the current article while editing.
+      let slugQuery = db.from("content_items")
+        .select("id")
+        .eq("slug", slug);
+
+      if (editingId) slugQuery = slugQuery.neq("id", editingId);
+
+      const { data: duplicate, error: duplicateError } = await slugQuery.limit(1);
+      if (duplicateError) throw duplicateError;
+      if (duplicate && duplicate.length) {
+        throw new Error("This URL slug is already in use. Please choose another.");
       }
 
-      loginPanel.hidden = true;
-      dashboard.hidden = false;
+      const imageFile = $("contentImage").files[0];
+      const imageUrl = await uploadImage(imageFile);
 
-      $("#adminEmail").textContent = user.email || "";
+      const record = {
+        type: $("contentType").value,
+        title,
+        excerpt: $("contentExcerpt").value.trim(),
+        body: html,
+        image_url: imageUrl || null,
+        seo_title: $("seoTitle").value.trim() || title,
+        seo_description: $("seoDescription").value.trim() ||
+          $("contentExcerpt").value.trim().slice(0, 160),
+        slug,
+        is_published: $("publishNow").checked
+      };
 
+      if (editingId) {
+        const { error } = await db.from("content_items")
+          .update(record)
+          .eq("id", editingId);
+
+        if (error) throw error;
+      } else {
+        record.author_id = currentUser.id;
+
+        const { error } = await db.from("content_items").insert(record);
+        if (error) throw error;
+      }
+
+      message(
+        "contentMessage",
+        record.is_published
+          ? "Content published successfully."
+          : "Draft saved successfully."
+      );
+
+      resetForm();
       await refreshStats();
-      showView("overview");
-
-      return true;
+      await loadManage();
+      showView("manage");
     } catch (error) {
-      console.error("Admin verification error:", error);
-
-      await db.auth.signOut();
-
-      loginPanel.hidden = false;
-      dashboard.hidden = true;
-
-      message(
-        "#loginMessage",
-        "Could not verify administrator access. Please try again.",
-        true
-      );
-
-      return false;
+      console.error(error);
+      message("contentMessage", error.message || "Unable to save content.", true);
     } finally {
-      checkingAdmin = false;
-    }
-  }
-
-  // Dashboard statistics
-  async function refreshStats() {
-    const { data, error } = await db
-      .from("content_items")
-      .select("type,is_published");
-
-    if (!error && data) {
-      $("#statUpdates").textContent =
-        data.filter(x => x.type === "update" && x.is_published).length;
-
-      $("#statCases").textContent =
-        data.filter(x => x.type === "case").length;
-
-      $("#statBlogs").textContent =
-        data.filter(x => x.type === "blog" && x.is_published).length;
-    } else {
-      console.error("Statistics error:", error);
-    }
-
-    const { count, error: reviewError } = await db
-      .from("patient_reviews")
-      .select("*", { count: "exact", head: true })
-      .eq("is_approved", false);
-
-    if (!reviewError) {
-      $("#statReviews").textContent = count ?? 0;
-    }
-  }
-
-  // Manage content
-  async function loadManage() {
-    const list = $("#manageList");
-    const filter = $("#manageFilter").value;
-
-    list.textContent = "Loading content...";
-
-    let query = db
-      .from("content_items")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (filter !== "all") {
-      query = query.eq("type", filter);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error("Content loading error:", error);
-      list.textContent = "Could not load content. Please try again.";
-      return;
-    }
-
-    list.innerHTML = data.length
-      ? data.map(item => `
-          <article class="manage-item">
-            <div>
-              <span class="content-meta">
-                ${esc(item.type)} ·
-                ${item.is_published ? "Published" : "Draft"} ·
-                ${date(item.created_at)}
-              </span>
-              <strong>${esc(item.title)}</strong>
-              <small>${esc(item.excerpt || "")}</small>
-            </div>
-            <button class="danger-btn" data-delete="${esc(item.id)}">
-              Delete
-            </button>
-          </article>
-        `).join("")
-      : "<p class='muted'>No content found.</p>";
-  }
-
-  $("#manageFilter").addEventListener("change", loadManage);
-
-  $("#manageList").addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-delete]");
-    if (!button) return;
-
-    if (!confirm("Delete this content permanently?")) return;
-
-    button.disabled = true;
-
-    const { error } = await db
-      .from("content_items")
-      .delete()
-      .eq("id", button.dataset.delete);
-
-    if (error) {
-      console.error("Delete error:", error);
-      alert("Delete failed. Please try again.");
       button.disabled = false;
+    }
+  }
+
+  async function loadManage() {
+    const list = $("manageList");
+    list.innerHTML = "<p>Loading content...</p>";
+
+    const { data, error } = await db.from("content_items")
+      .select("id,type,title,excerpt,is_published,created_at,slug,seo_title")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Could not load content: " + error.message;
       return;
     }
 
-    await loadManage();
-    await refreshStats();
-  });
+    if (!data || !data.length) {
+      list.innerHTML = "<p>No content has been added yet.</p>";
+      return;
+    }
 
-  // Patient reviews
+    list.innerHTML = data.map((item) => `
+      <article class="admin-content-item">
+        <h3>${safeText(item.title)}</h3>
+        <p>${safeText(item.excerpt || "")}</p>
+        <p class="admin-muted">
+          Type: ${safeText(item.type)} |
+          Status: ${item.is_published ? "Published" : "Draft"} |
+          Slug: ${safeText(item.slug || "Not set")}
+        </p>
+        <div class="editor-actions">
+          <button type="button" data-edit="${safeText(item.id)}">Edit</button>
+          <button type="button" data-toggle="${safeText(item.id)}" data-published="${item.is_published}">
+            ${item.is_published ? "Unpublish" : "Publish"}
+          </button>
+          <button type="button" class="admin-danger" data-delete="${safeText(item.id)}">Delete</button>
+        </div>
+      </article>
+    `).join("");
+
+    list.querySelectorAll("[data-edit]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const { data: item, error } = await db.from("content_items")
+          .select("*")
+          .eq("id", button.dataset.edit)
+          .single();
+
+        if (error) {
+          alert("Could not load article: " + error.message);
+          return;
+        }
+        editContent(item);
+      });
+    });
+
+    list.querySelectorAll("[data-toggle]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const currentlyPublished = button.dataset.published === "true";
+        const { error } = await db.from("content_items")
+          .update({ is_published: !currentlyPublished })
+          .eq("id", button.dataset.toggle);
+
+        if (error) {
+          alert("Update failed: " + error.message);
+          return;
+        }
+
+        await loadManage();
+        await refreshStats();
+      });
+    });
+
+    list.querySelectorAll("[data-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to delete this content?")) return;
+
+        const { error } = await db.from("content_items")
+          .delete()
+          .eq("id", button.dataset.delete);
+
+        if (error) {
+          alert("Delete failed: " + error.message);
+          return;
+        }
+
+        await loadManage();
+        await refreshStats();
+      });
+    });
+  }
+
   async function loadReviews() {
-    const list = $("#adminReviews");
-    list.textContent = "Loading reviews...";
+    const list = $("reviewsList");
+    list.innerHTML = "<p>Loading reviews...</p>";
 
-    const { data, error } = await db
-      .from("patient_reviews")
+    const { data, error } = await db.from("patient_reviews")
       .select("*")
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("Reviews loading error:", error);
-      list.textContent = "Could not load reviews.";
+      list.textContent = "Could not load reviews: " + error.message;
       return;
     }
 
-    list.innerHTML = data.length
-      ? data.map(review => `
-          <article class="manage-item">
-            <div>
-              <span class="content-meta">
-                ${review.is_approved ? "Approved" : "Pending"} ·
-                ${"★".repeat(review.rating)} ·
-                ${date(review.created_at)}
-              </span>
-              <strong>${esc(review.display_name)}</strong>
-              <small>${esc(review.message)}</small>
-            </div>
+    if (!data || !data.length) {
+      list.innerHTML = "<p>No patient reviews found.</p>";
+      return;
+    }
 
-            <div class="manage-actions">
-              ${!review.is_approved
-                ? `<button class="approve-btn"
-                    data-approve="${esc(review.id)}">Approve</button>`
-                : ""}
-              <button class="danger-btn"
-                data-review-delete="${esc(review.id)}">Delete</button>
-            </div>
-          </article>
-        `).join("")
-      : "<p class='muted'>No reviews submitted yet.</p>";
+    list.innerHTML = data.map((review) => {
+      const approved = !!review.is_approved;
+      return `
+        <article class="admin-content-item">
+          <h3>${safeText(review.patient_name || review.name || "Patient")}</h3>
+          <p>${safeText(review.review || review.message || review.comment || "")}</p>
+          <p class="admin-muted">Status: ${approved ? "Approved" : "Pending"}</p>
+          <div class="editor-actions">
+            ${approved ? "" : `<button type="button" data-approve="${safeText(review.id)}">Approve</button>`}
+            <button type="button" class="admin-danger" data-review-delete="${safeText(review.id)}">Delete</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-approve]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const { error } = await db.from("patient_reviews")
+          .update({ is_approved: true })
+          .eq("id", button.dataset.approve);
+
+        if (error) {
+          alert("Could not approve review: " + error.message);
+          return;
+        }
+
+        loadReviews();
+        refreshStats();
+      });
+    });
+
+    list.querySelectorAll("[data-review-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!confirm("Delete this review?")) return;
+
+        const { error } = await db.from("patient_reviews")
+          .delete()
+          .eq("id", button.dataset.reviewDelete);
+
+        if (error) {
+          alert("Could not delete review: " + error.message);
+          return;
+        }
+
+        loadReviews();
+        refreshStats();
+      });
+    });
   }
 
-  $("#adminReviews").addEventListener("click", async (event) => {
-    const approveButton = event.target.closest("[data-approve]");
-    const deleteButton = event.target.closest("[data-review-delete]");
-
-    if (approveButton) {
-      approveButton.disabled = true;
-
-      const { error } = await db
-        .from("patient_reviews")
-        .update({ is_approved: true })
-        .eq("id", approveButton.dataset.approve);
-
-      if (error) {
-        console.error("Review approval error:", error);
-        alert("Could not approve review.");
-      }
-
-      await loadReviews();
-      await refreshStats();
-    }
-
-    if (deleteButton) {
-      if (!confirm("Delete this review permanently?")) return;
-
-      deleteButton.disabled = true;
-
-      const { error } = await db
-        .from("patient_reviews")
-        .delete()
-        .eq("id", deleteButton.dataset.reviewDelete);
-
-      if (error) {
-        console.error("Review deletion error:", error);
-        alert("Could not delete review.");
-        deleteButton.disabled = false;
-        return;
-      }
-
-      await loadReviews();
-      await refreshStats();
-    }
-  });
-
-  // Secure login
-  $("#loginForm").addEventListener("submit", async (event) => {
+  $("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    if (!db) {
-      message(
-        "#loginMessage",
-        "Supabase is not configured. Check config.js.",
-        true
-      );
-      return;
-    }
-
-    const button = event.currentTarget.querySelector(
-      'button[type="submit"]'
-    );
-
-    setLoading(button, true, "Signing in...");
-
-    message("#loginMessage", "");
+    const button = $("loginButton");
+    button.disabled = true;
+    message("loginMessage", "Signing in...");
 
     try {
       const { data, error } = await db.auth.signInWithPassword({
-        email: $("#email").value.trim(),
-        password: $("#password").value
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value
       });
 
-      if (error) {
-        message(
-          "#loginMessage",
-          "Login failed. Check your email and password.",
-          true
-        );
-        return;
-      }
-
-      await verifyAdmin(data.user);
+      if (error) throw error;
+      await verifyAndDisplay(data.user);
     } catch (error) {
-      console.error("Login error:", error);
-      message("#loginMessage", "An unexpected login error occurred.", true);
+      message("loginMessage", error.message || "Login failed.", true);
     } finally {
-      setLoading(button, false);
+      button.disabled = false;
     }
   });
 
-  // Logout
-  $("#logoutBtn").addEventListener("click", async () => {
-    if (!db) return;
+  $("logoutButton").addEventListener("click", async () => {
+    await db.auth.signOut();
+    currentUser = null;
+    showLogin();
+  });
 
-    const { error } = await db.auth.signOut();
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => showView(button.dataset.view));
+  });
 
+  $("contentForm").addEventListener("submit", saveContent);
+
+  $("resetEditorButton").addEventListener("click", () => {
+    if (confirm("Clear the editor? Unsaved changes will be lost.")) resetForm();
+  });
+
+  $("refreshContentButton").addEventListener("click", loadManage);
+
+  $("contentTitle").addEventListener("input", () => {
+    if (!$("editingId").value && !$("contentSlug").dataset.manual) {
+      $("contentSlug").value = slugify($("contentTitle").value);
+    }
+  });
+
+  $("contentSlug").addEventListener("input", () => {
+    $("contentSlug").dataset.manual = "true";
+    $("contentSlug").value = slugify($("contentSlug").value);
+  });
+
+  $("previewButton").addEventListener("click", () => {
+    $("previewContent").innerHTML = cleanHtml(quill.root.innerHTML);
+    $("previewPanel").hidden = false;
+  });
+
+  $("clearPreviewButton").addEventListener("click", () => {
+    $("previewPanel").hidden = true;
+  });
+
+  db.auth.getSession().then(async ({ data, error }) => {
     if (error) {
-      console.error("Logout error:", error);
-      alert("Could not log out. Please try again.");
+      message("loginMessage", error.message, true);
       return;
     }
 
-    location.reload();
+    const user = data.session?.user;
+    if (user) await verifyAndDisplay(user);
+    else showLogin();
   });
 
-  // Save new content
-  $("#contentForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const button = form.querySelector('button[type="submit"]');
-
-    if (!db) {
-      message("#contentMessage", "Supabase is not configured.", true);
-      return;
-    }
-
-    setLoading(button, true, "Saving...");
-
-    try {
-      const { data: userData, error: userError } =
-        await db.auth.getUser();
-
-      const user = userData?.user;
-
-      if (userError || !user) {
-        message("#contentMessage", "Please sign in again.", true);
-        return;
-      }
-
-      const type = $("#contentType").value;
-      const title = $("#contentTitle").value.trim();
-      const excerpt = $("#contentExcerpt").value.trim();
-      const body = $("#contentBody").value.trim();
-      const published = $("#publishNow").checked;
-
-      if (!title) {
-        message("#contentMessage", "Please add a title.", true);
-        return;
-      }
-
-      const file = $("#contentImage").files[0];
-      let image_url = null;
-
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) {
-          message("#contentMessage", "Image must be 5 MB or smaller.", true);
-          return;
-        }
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          message("#contentMessage", "Use JPG, PNG or WebP images only.", true);
-          return;
-        }
-
-        const safeName = file.name
-          .toLowerCase()
-          .replace(/[^a-z0-9._-]/g, "-");
-
-        const path = `${user.id}/${Date.now()}-${safeName}`;
-
-        const { error: uploadError } = await db.storage
-          .from("portfolio-media")
-          .upload(path, file, {
-            upsert: false,
-            contentType: file.type
-          });
-
-        if (uploadError) {
-          console.error("Image upload error:", uploadError);
-          message(
-            "#contentMessage",
-            "Image upload failed. Check storage policies.",
-            true
-          );
-          return;
-        }
-
-        const { data: urlData } = db.storage
-          .from("portfolio-media")
-          .getPublicUrl(path);
-
-        image_url = urlData.publicUrl;
-      }
-
-      const { error } = await db
-        .from("content_items")
-        .insert({
-          type,
-          title,
-          excerpt,
-          body,
-          image_url,
-          is_published: published,
-          author_id: user.id
-        });
-
-      if (error) {
-        console.error("Content save error:", error);
-        message(
-          "#contentMessage",
-          "Could not save content. Check database permissions.",
-          true
-        );
-        return;
-      }
-
-      form.reset();
-      $("#publishNow").checked = true;
-
-      message("#contentMessage", "Content saved successfully.");
-
-      await refreshStats();
-
-    } catch (error) {
-      console.error("Content submission error:", error);
-      message("#contentMessage", "An unexpected error occurred.", true);
-    } finally {
-      setLoading(button, false);
+  db.auth.onAuthStateChange((_event, session) => {
+    if (!session?.user) {
+      currentUser = null;
+      showLogin();
     }
   });
-
-  // Restore an existing login session
-  async function init() {
-    if (!db) {
-      message(
-        "#loginMessage",
-        "Complete Supabase setup and check config.js.",
-        true
-      );
-      return;
-    }
-
-    try {
-      const { data, error } = await db.auth.getSession();
-
-      if (error) {
-        console.error("Session error:", error);
-        return;
-      }
-
-      if (data.session?.user) {
-        await verifyAdmin(data.session.user);
-      }
-    } catch (error) {
-      console.error("Dashboard initialization error:", error);
-    }
-  }
-
-  init();
 })();
