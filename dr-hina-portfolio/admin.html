@@ -4,569 +4,325 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
   <title>Doctor Admin | Dr. Hina Murtaza</title>
   <meta name="robots" content="noindex,nofollow">
-
   <link rel="stylesheet" href="styles.css">
-
-  <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
 
   <style>
-    /* Only editor-specific styling. Original website theme is preserved. */
+    [hidden] { display:none !important; }
 
-    .admin-main {
-      min-width: 0;
-    }
-
-    .admin-view {
-      width: 100%;
-    }
-
-    .editor-card {
-      margin-bottom: 20px;
-    }
-
-    .editor-card form {
-      max-width: 900px;
-    }
-
-    .admin-field {
-      width: 100%;
-      box-sizing: border-box;
-    }
-
+    .admin-main { min-width:0; }
+    .admin-view { width:100%; }
+    .editor-card { margin-bottom:20px; }
+    .editor-card form { max-width:900px; }
     .editor-wrap {
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 8px;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:6px;
+      overflow:hidden;
+      margin-top:8px;
     }
-
-    #editor {
-      min-height: 350px;
-      font-size: 15px;
-    }
-
+    #editor { min-height:350px; font-size:15px; }
     #editor .ql-editor {
-      min-height: 350px;
-      line-height: 1.8;
-      color: #243447;
+      min-height:350px;
+      line-height:1.8;
+      color:#243447;
     }
-
     .ql-toolbar.ql-snow {
-      background: #f5f8fa;
-      border: 0;
-      border-bottom: 1px solid #e2e9ee;
+      background:#f5f8fa;
+      border:0;
+      border-bottom:1px solid #e2e9ee;
     }
-
     .ql-container.ql-snow {
-      border: 0;
-      font-family: Arial, sans-serif;
+      border:0;
+      font-family:Arial,sans-serif;
     }
-
     .editor-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 18px 0;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:18px 0;
     }
-
     .editor-actions button {
-      border: 0;
-      border-radius: 5px;
-      padding: 11px 17px;
-      cursor: pointer;
-      font-weight: 700;
+      border:0;
+      border-radius:5px;
+      padding:11px 17px;
+      cursor:pointer;
+      font-weight:700;
     }
-
-    #previewButton,
-    #clearPreviewButton,
-    #resetEditorButton,
-    #refreshContentButton {
-      background: #eaf5f3;
-      color: #173650;
+    #previewButton,#clearPreviewButton,#resetEditorButton,#refreshContentButton {
+      background:#eaf5f3;
+      color:#173650;
     }
-
     #saveContentButton {
-      background: #3d9b98;
-      color: #fff;
+      background:#3d9b98;
+      color:#fff;
     }
-
     #previewPanel {
-      margin: 20px 0;
-      padding: 22px;
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 7px;
+      margin:20px 0;
+      padding:22px;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:7px;
     }
-
-    .editor-preview {
-      color: #243447;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
-
-    .editor-preview img {
-      max-width: 100%;
-      height: auto;
-    }
-
-    .editor-preview table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .editor-preview td,
-    .editor-preview th {
-      border: 1px solid #d8e1e6;
-      padding: 9px;
-    }
-
+    .editor-preview { color:#243447; line-height:1.8; overflow-wrap:anywhere; }
+    .editor-preview img { max-width:100%; height:auto; }
     .admin-content-item {
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 6px;
-      padding: 18px;
-      margin: 12px 0;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:6px;
+      padding:18px;
+      margin:12px 0;
     }
-
     .admin-content-item img {
-      max-width: 100%;
-      height: auto;
+      max-width:180px;
+      height:auto;
+      border-radius:5px;
     }
-
     .admin-muted {
-      display: block;
-      font-size: 10px;
-      color: #8997a3;
-      margin-top: 5px;
+      display:block;
+      font-size:10px;
+      color:#8997a3;
+      margin-top:5px;
     }
-
-    .admin-error {
-      color: #b33b3b;
+    .admin-error { color:#b33b3b; }
+    .admin-success { color:#247a59; }
+    .admin-actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px;
     }
-
-    .admin-success {
-      color: #247a59;
+    .admin-actions button {
+      border:0;
+      border-radius:4px;
+      padding:9px 13px;
+      cursor:pointer;
+      font-weight:600;
     }
-
-    #contentMessage,
-    #loginMessage,
-    #dashboardMessage {
-      font-size: 12px;
-      margin-top: 12px;
+    .admin-edit { background:#eaf5f3; color:#173650; }
+    .admin-delete { background:#fff0ef; color:#a52f2f; }
+    .admin-approve { background:#e8f5ed; color:#247a59; }
+    #contentMessage,#loginMessage,#dashboardMessage {
+      font-size:12px;
+      margin-top:12px;
     }
-
     #currentImage img {
-      max-width: 180px;
-      height: auto;
-      margin-top: 10px;
-      border-radius: 5px;
+      max-width:180px;
+      height:auto;
+      margin-top:10px;
+      border-radius:5px;
     }
-
-    #previewPanel[hidden],
-    .admin-view[hidden],
-    #dashboardPanel[hidden],
-    #loginPanel[hidden] {
-      display: none !important;
-    }
-
     @media(max-width:680px) {
-      #editor,
-      #editor .ql-editor {
-        min-height: 260px;
-      }
-
-      .editor-card {
-        padding: 17px;
-      }
-
-      .editor-actions button {
-        flex: 1 1 auto;
-      }
+      #editor,#editor .ql-editor { min-height:260px; }
+      .editor-card { padding:17px; }
+      .editor-actions button { flex:1 1 auto; }
     }
   </style>
 </head>
 
 <body class="admin-body">
+<main class="admin-shell">
 
-  <main class="admin-shell">
+  <!-- LOGIN IS ALWAYS SHOWN FIRST -->
+  <section class="login-card" id="loginPanel">
+    <div class="brand">
+      <div class="brand-mark">HM</div>
+      <div>
+        <strong>Dr. Hina Murtaza</strong>
+        <small>CONSULTANT SURGEON</small>
+      </div>
+    </div>
 
-    <!-- LOGIN -->
+    <h1>Welcome Back</h1>
+    <p class="muted">Sign in to manage your professional portfolio.</p>
 
-    <section class="login-card" id="loginPanel">
+    <form id="loginForm">
+      <label for="loginEmail">Email Address</label>
+      <input id="loginEmail" type="email" autocomplete="username"
+             placeholder="Enter your email" required>
 
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password"
+             autocomplete="current-password"
+             placeholder="Enter your password" required>
+
+      <button type="submit" id="loginButton" class="btn btn-primary full-width">
+        Login to Dashboard
+      </button>
+      <p id="loginMessage" role="status"></p>
+    </form>
+
+    <a href="index.html" class="back-link">← Back to Website</a>
+  </section>
+
+
+  <!-- DASHBOARD REMAINS HIDDEN UNTIL AUTHORIZATION -->
+  <section class="dashboard" id="dashboardPanel" hidden>
+
+    <aside class="admin-sidebar">
       <div class="brand">
         <div class="brand-mark">HM</div>
         <div>
           <strong>Dr. Hina Murtaza</strong>
-          <small>CONSULTANT SURGEON</small>
+          <small>ADMINISTRATION</small>
         </div>
       </div>
 
-      <h1>Welcome Back</h1>
-      <p class="muted">Sign in to manage your professional portfolio.</p>
-
-      <form id="loginForm">
-
-        <label for="loginEmail">Email Address</label>
-        <input
-          id="loginEmail"
-          type="email"
-          autocomplete="username"
-          placeholder="Enter your email"
-          required
-        >
-
-        <label for="loginPassword">Password</label>
-        <input
-          id="loginPassword"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-          required
-        >
-
-        <button type="submit" id="loginButton" class="btn btn-primary full-width">
-          Login to Dashboard
-        </button>
-
-        <p id="loginMessage" role="status"></p>
-
-      </form>
-
-      <a href="index.html" class="back-link">← Back to Website</a>
-
-    </section>
-
-
-    <!-- DASHBOARD -->
-
-    <section class="dashboard" id="dashboardPanel" hidden>
-
-      <!-- SIDEBAR -->
-
-      <aside class="admin-sidebar">
-
-        <div class="brand">
-          <div class="brand-mark">HM</div>
-          <div>
-            <strong>Dr. Hina Murtaza</strong>
-            <small>ADMINISTRATION</small>
-          </div>
+      <div class="admin-user">
+        <div class="admin-avatar">HM</div>
+        <div>
+          <strong>Dr. Hina Murtaza</strong>
+          <small>Doctor Administrator</small>
         </div>
-
-        <div class="admin-user">
-          <div class="admin-avatar">HM</div>
-          <div>
-            <strong>Dr. Hina Murtaza</strong>
-            <small>Doctor Administrator</small>
-          </div>
-        </div>
-
-        <nav class="admin-nav" aria-label="Dashboard navigation">
-
-          <button type="button" class="active" data-view="overview">
-            Overview
-          </button>
-
-          <button type="button" data-view="create">
-            Create Article
-          </button>
-
-          <button type="button" data-view="manage">
-            Manage Content
-          </button>
-
-          <button type="button" data-view="reviews">
-            Patient Reviews
-          </button>
-
-        </nav>
-
-        <button type="button" id="logoutButton" class="logout-btn">
-          ↪ Logout
-        </button>
-
-      </aside>
-
-
-      <!-- MAIN CONTENT -->
-
-      <div class="admin-main">
-
-        <header class="admin-topbar">
-          <div>
-            <p class="eyebrow">DOCTOR PORTFOLIO MANAGEMENT</p>
-            <h1>Dashboard</h1>
-          </div>
-        </header>
-
-
-        <!-- OVERVIEW -->
-
-        <section class="admin-view" id="overviewView">
-
-          <h2 class="section-title">Dashboard Overview</h2>
-
-          <div class="stat-grid">
-
-            <div class="stat-card">
-              <span>Total Content</span>
-              <strong id="totalContent">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Published Content</span>
-              <strong id="publishedContent">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Pending Reviews</span>
-              <strong id="pendingReviews">0</strong>
-            </div>
-
-          </div>
-
-          <div class="admin-info">
-            <h3>Welcome to Your Dashboard</h3>
-            <p>
-              Manage your medical articles, website updates, case studies
-              and patient reviews from one place.
-            </p>
-            <p id="dashboardMessage" role="status"></p>
-          </div>
-
-        </section>
-
-
-        <!-- CREATE CONTENT -->
-
-        <section class="admin-view" id="createView" hidden>
-
-          <div class="editor-card">
-
-            <p class="eyebrow">CONTENT MANAGEMENT</p>
-            <h2 id="editorHeading">Create New Article</h2>
-
-            <form id="contentForm">
-
-              <input type="hidden" id="editingId">
-
-              <label for="contentType">Content Type</label>
-
-              <select id="contentType" required>
-                <option value="blog">Article / Blog</option>
-                <option value="update">News / Update</option>
-                <option value="case">Case Study</option>
-                <option value="gallery">Gallery</option>
-              </select>
-
-
-              <label for="contentTitle">Article Title</label>
-
-              <input
-                id="contentTitle"
-                type="text"
-                maxlength="180"
-                placeholder="Enter your article title"
-                required
-              >
-
-
-              <label for="contentExcerpt">Short Summary</label>
-
-              <textarea
-                id="contentExcerpt"
-                rows="3"
-                placeholder="Write a short introduction for your article"
-              ></textarea>
-
-
-              <label for="seoTitle">SEO Title</label>
-
-              <input
-                id="seoTitle"
-                type="text"
-                maxlength="70"
-                placeholder="SEO title for Google search results"
-              >
-
-              <small class="admin-muted">
-                Recommended length: approximately 50–60 characters.
-              </small>
-
-
-              <label for="seoDescription">SEO Meta Description</label>
-
-              <textarea
-                id="seoDescription"
-                rows="3"
-                maxlength="170"
-                placeholder="Write a search-engine-friendly description"
-              ></textarea>
-
-              <small class="admin-muted">
-                Recommended length: approximately 140–160 characters.
-              </small>
-
-
-              <label for="contentSlug">Article URL Slug</label>
-
-              <input
-                id="contentSlug"
-                type="text"
-                maxlength="180"
-                placeholder="laparoscopic-surgery-guide"
-              >
-
-              <small class="admin-muted">
-                Use English letters, numbers and hyphens. Leave blank to
-                generate automatically from the title.
-              </small>
-
-
-              <label>Article Content</label>
-
-              <div class="editor-wrap">
-                <div id="editor"></div>
-              </div>
-
-              <small class="admin-muted">
-                Use the toolbar for headings, bold text, lists, quotations,
-                links and other formatting.
-              </small>
-
-
-              <div class="editor-actions">
-
-                <button type="button" id="previewButton">
-                  Preview Article
-                </button>
-
-                <button type="button" id="clearPreviewButton">
-                  Hide Preview
-                </button>
-
-              </div>
-
-
-              <section id="previewPanel" hidden>
-
-                <h3>Article Preview</h3>
-
-                <div
-                  class="editor-preview"
-                  id="previewContent"
-                ></div>
-
-              </section>
-
-
-              <label for="contentImage">Featured Image</label>
-
-              <input
-                id="contentImage"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-              >
-
-              <small class="admin-muted">
-                JPG, PNG or WebP. Maximum file size: 5 MB.
-              </small>
-
-              <div id="currentImage"></div>
-
-
-              <label class="check-row">
-                <input type="checkbox" id="publishNow">
-                Publish immediately
-              </label>
-
-
-              <div class="editor-actions">
-
-                <button type="submit" id="saveContentButton">
-                  Save Content
-                </button>
-
-                <button type="button" id="resetEditorButton">
-                  Clear Form
-                </button>
-
-              </div>
-
-              <p id="contentMessage" role="status"></p>
-
-            </form>
-
-          </div>
-
-        </section>
-
-
-        <!-- MANAGE CONTENT -->
-
-        <section class="admin-view" id="manageView" hidden>
-
-          <div class="editor-card">
-
-            <p class="eyebrow">WEBSITE CONTENT</p>
-
-            <h2>Manage Website Content</h2>
-
-            <button
-              type="button"
-              id="refreshContentButton"
-              class="btn btn-light"
-            >
-              Refresh Content
-            </button>
-
-            <div id="manageList" class="manage-list"></div>
-
-          </div>
-
-        </section>
-
-
-        <!-- PATIENT REVIEWS -->
-
-        <section class="admin-view" id="reviewsView" hidden>
-
-          <div class="editor-card">
-
-            <p class="eyebrow">PATIENT FEEDBACK</p>
-
-            <h2>Patient Reviews</h2>
-
-            <div id="reviewsList" class="manage-list"></div>
-
-          </div>
-
-        </section>
-
       </div>
 
-    </section>
+      <nav class="admin-nav" aria-label="Dashboard navigation">
+        <button type="button" class="active" data-view="overview">Overview</button>
+        <button type="button" data-view="create">Create Article</button>
+        <button type="button" data-view="manage">Manage Content</button>
+        <button type="button" data-view="reviews">Patient Reviews</button>
+      </nav>
 
-  </main>
+      <button type="button" id="logoutButton" class="logout-btn">↪ Logout</button>
+    </aside>
 
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <p class="eyebrow">DOCTOR PORTFOLIO MANAGEMENT</p>
+          <h1>Dashboard</h1>
+        </div>
+      </header>
 
-  <!-- LIBRARIES -->
+      <!-- OVERVIEW -->
+      <section class="admin-view" id="overviewView">
+        <h2 class="section-title">Dashboard Overview</h2>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span>Total Content</span>
+            <strong id="totalContent">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Published Content</span>
+            <strong id="publishedContent">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Pending Reviews</span>
+            <strong id="pendingReviews">0</strong>
+          </div>
+        </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+        <div class="admin-info">
+          <h3>Welcome to Your Dashboard</h3>
+          <p>Manage your medical articles, website updates, case studies and patient reviews from one place.</p>
+          <p id="dashboardMessage" role="status"></p>
+        </div>
+      </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+      <!-- CREATE / EDIT CONTENT -->
+      <section class="admin-view" id="createView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">CONTENT MANAGEMENT</p>
+          <h2 id="editorHeading">Create New Article</h2>
 
-  <script src="config.js"></script>
+          <form id="contentForm">
+            <input type="hidden" id="editingId">
 
-  <script src="admin.js"></script>
+            <label for="contentType">Content Type</label>
+            <select id="contentType" required>
+              <option value="blog">Article / Blog</option>
+              <option value="update">News / Update</option>
+              <option value="case">Case Study</option>
+              <option value="gallery">Gallery</option>
+            </select>
 
+            <label for="contentTitle">Article Title</label>
+            <input id="contentTitle" type="text" maxlength="180"
+                   placeholder="Enter your article title" required>
+
+            <label for="contentExcerpt">Short Summary</label>
+            <textarea id="contentExcerpt" rows="3"
+                      placeholder="Write a short introduction"></textarea>
+
+            <label for="seoTitle">SEO Title</label>
+            <input id="seoTitle" type="text" maxlength="70"
+                   placeholder="SEO title for Google search results">
+            <small class="admin-muted">Recommended: approximately 50–60 characters.</small>
+
+            <label for="seoDescription">SEO Meta Description</label>
+            <textarea id="seoDescription" rows="3" maxlength="170"
+                      placeholder="Write a search-engine-friendly description"></textarea>
+            <small class="admin-muted">Recommended: approximately 140–160 characters.</small>
+
+            <label for="contentSlug">Article URL Slug</label>
+            <input id="contentSlug" type="text" maxlength="180"
+                   placeholder="laparoscopic-surgery-guide">
+            <small class="admin-muted">Use English letters, numbers and hyphens.</small>
+
+            <label>Article Content</label>
+            <div class="editor-wrap"><div id="editor"></div></div>
+
+            <div class="editor-actions">
+              <button type="button" id="previewButton">Preview Article</button>
+              <button type="button" id="clearPreviewButton">Hide Preview</button>
+            </div>
+
+            <section id="previewPanel" hidden>
+              <h3>Article Preview</h3>
+              <div class="editor-preview" id="previewContent"></div>
+            </section>
+
+            <label for="contentImage">Featured Image</label>
+            <input id="contentImage" type="file"
+                   accept="image/png,image/jpeg,image/webp">
+            <small class="admin-muted">JPG, PNG or WebP. Maximum 5 MB.</small>
+            <div id="currentImage"></div>
+
+            <label class="check-row">
+              <input type="checkbox" id="publishNow">
+              Publish immediately
+            </label>
+
+            <div class="editor-actions">
+              <button type="submit" id="saveContentButton">Save Content</button>
+              <button type="button" id="resetEditorButton">Clear Form</button>
+            </div>
+            <p id="contentMessage" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- MANAGE CONTENT -->
+      <section class="admin-view" id="manageView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">WEBSITE CONTENT</p>
+          <h2>Manage Website Content</h2>
+          <button type="button" id="refreshContentButton" class="btn btn-light">
+            Refresh Content
+          </button>
+          <div id="manageList" class="manage-list"></div>
+        </div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="admin-view" id="reviewsView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">PATIENT FEEDBACK</p>
+          <h2>Patient Reviews</h2>
+          <div id="reviewsList" class="manage-list"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>
