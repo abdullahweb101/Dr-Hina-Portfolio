@@ -62,7 +62,7 @@ function card(item, label) {
 
   async function loadItems(type, target, label, empty) {
     if (!supabase) return;
-    const { data, error } = await supabase.from("content_items").select("id,type,title,excerpt,body,image_url,created_at").eq("type",type).eq("is_published",true).order("created_at",{ascending:false}).limit(12);
+    const { data, error } = await supabase.from("content_items").select("id,type,title,excerpt,body,image_url,created_at,slug").eq("type",type).eq("is_published",true).order("created_at",{ascending:false}).limit(12);
     if (error) { console.warn(error); return; }
     $(target).innerHTML = data.length ? data.map(x => card(x,label)).join("") : `<div class="empty-state">${empty}</div>`;
   }
