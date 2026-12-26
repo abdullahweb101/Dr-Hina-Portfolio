@@ -16,10 +16,50 @@
   function formatDate(value) {
     return new Date(value).toLocaleDateString("en-PK", {day:"numeric",month:"short",year:"numeric"});
   }
-  function card(item, label) {
-    const image = item.image_url ? `<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.title)}" loading="lazy">` : `<div class="content-placeholder">HM</div>`;
-    return `<article class="content-card">${image}<div class="content-card-body"><span class="content-meta">${label} · ${formatDate(item.created_at)}</span><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.excerpt || item.body || "").slice(0,220)}</p>${item.body ? `<details><summary>Read more</summary><div class="detail-body">${escapeHTML(item.body).replace(/\n/g,"<br>")}</div></details>` : ""}</div></article>`;
-  }
+  
+function card(item, label) {
+  const image = item.image_url
+    ? `<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.title)}" loading="lazy">`
+    : `<div class="content-placeholder">HM</div>`;
+
+  const slug = item.slug || String(item.title || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const articleUrl = `article.html?slug=${encodeURIComponent(slug)}`;
+
+  const isArticle = item.type === "blog";
+
+  const readMore = isArticle
+    ? `<a class="read-article-link" href="${articleUrl}">Read Full Article →</a>`
+    : item.body
+      ? `<details>
+          <summary>Read more</summary>
+          <div class="detail-body">
+            ${DOMPurify.sanitize(item.body.trim().startsWith("<")
+              ? item.body
+              : escapeHTML(item.body).replace(/\n/g, "<br>"))}
+          </div>
+        </details>`
+      : "";
+
+  return `
+    <article class="content-card">
+      ${image}
+      <div class="content-card-body">
+        <span class="content-meta">
+          ${escapeHTML(label)} · ${formatDate(item.created_at)}
+        </span>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.excerpt || "").slice(0,220)}</p>
+        ${readMore}
+      </div>
+    </article>
+  `;
+}
+
   async function loadItems(type, target, label, empty) {
     if (!supabase) return;
     const { data, error } = await supabase.from("content_items").select("id,type,title,excerpt,body,image_url,created_at").eq("type",type).eq("is_published",true).order("created_at",{ascending:false}).limit(12);
