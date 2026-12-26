@@ -1,17 +1,156 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doctor Admin | Dr. Hina Murtaza</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="styles.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Doctor Admin | Dr. Hina Murtaza</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+  <style>
+    .editor-wrap{background:#fff;color:#222;border-radius:10px;overflow:hidden}
+    #editor{min-height:350px;font-size:16px}
+    #editor .ql-editor{min-height:350px}
+    .admin-field{display:block;width:100%;padding:12px;margin:7px 0 16px;border:1px solid #ccd5df;border-radius:8px;box-sizing:border-box}
+    .admin-label{display:block;font-weight:600;margin-top:12px}
+    .editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+    .editor-preview{background:#fff;color:#222;padding:24px;border-radius:10px;min-height:150px;overflow-wrap:anywhere}
+    .editor-preview img{max-width:100%;height:auto}
+    .editor-preview table{border-collapse:collapse;width:100%}
+    .editor-preview td,.editor-preview th{border:1px solid #bbb;padding:8px}
+    .admin-content-item{padding:15px;margin:12px 0;border:1px solid #d4dce6;border-radius:10px}
+    .admin-content-item h3{margin:0 0 7px}
+    .admin-muted{opacity:.75;font-size:13px}
+    .admin-danger{background:#a83232!important}
+    .admin-success{color:#16834a}
+    .admin-error{color:#c33}
+    #previewPanel[hidden]{display:none}
+    .admin-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .admin-toolbar button{cursor:pointer}
+    @media(max-width:650px){#editor{min-height:280px}}
+  </style>
+</head>
 <body class="admin-body">
   <main class="admin-shell">
-    <section class="login-card" id="loginPanel"><a class="brand" href="index.html"><span class="brand-mark">HM</span><span><strong>Dr. Hina Murtaza</strong><small>PRIVATE ADMIN PORTAL</small></span></a><p class="eyebrow">SECURE ACCESS</p><h1>Admin sign in</h1><p class="muted">This area is reserved for the authorised doctor account.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required value="drhinajanjua@gmail.com"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button class="btn btn-primary full-width" type="submit">Sign in securely</button><div class="form-message" id="loginMessage" role="status"></div></form><a class="back-link" href="index.html">← Back to public website</a></section>
-    <section class="dashboard" id="dashboardPanel" hidden>
-      <aside class="admin-sidebar"><a class="brand" href="index.html"><span class="brand-mark">HM</span><span><strong>Dr. Hina</strong><small>ADMIN DASHBOARD</small></span></a><div class="admin-user"><span class="admin-avatar">HM</span><span><strong>Doctor Admin</strong><small id="adminEmail"></small></span></div><nav class="admin-nav"><button class="active" data-view="overview">▦ Overview</button><button data-view="create">＋ Add content</button><button data-view="manage">☷ Manage content</button><button data-view="reviews">☆ Patient reviews</button></nav><button class="logout-btn" id="logoutBtn">↪ Log out</button></aside>
-      <div class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h1 id="viewTitle">Dashboard overview</h1></div><a class="btn btn-light" href="index.html" target="_blank">View website ↗</a></header>
-        <section class="admin-view" id="overviewView"><div class="stat-grid"><div class="stat-card"><span>Published updates</span><strong id="statUpdates">0</strong></div><div class="stat-card"><span>Case studies</span><strong id="statCases">0</strong></div><div class="stat-card"><span>Blog articles</span><strong id="statBlogs">0</strong></div><div class="stat-card"><span>Pending reviews</span><strong id="statReviews">0</strong></div></div><div class="admin-info"><h3>Welcome to your portfolio manager</h3><p>Use this dashboard to publish professional updates, anonymised case summaries, educational articles and approved gallery images. Never upload identifiable patient information, clinical records or photographs without documented consent.</p><button class="btn btn-primary" data-go="create">＋ Create your first post</button></div></section>
-        <section class="admin-view" id="createView" hidden><div class="editor-card"><h2>Add new content</h2><form id="contentForm"><label for="contentType">Content type</label><select id="contentType" required><option value="update">Professional update</option><option value="case">Anonymised case study</option><option value="blog">Blog article</option><option value="gallery">Gallery image</option></select><label for="contentTitle">Title</label><input id="contentTitle" maxlength="150" required placeholder="Enter a clear title"><label for="contentExcerpt">Short summary</label><textarea id="contentExcerpt" rows="2" maxlength="300" placeholder="A short introduction for the listing"></textarea><label for="contentBody">Full content</label><textarea id="contentBody" rows="8" placeholder="Write the content here. Do not include patient-identifying information."></textarea><label for="contentImage">Image (optional)</label><input id="contentImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-help">JPG, PNG or WebP. Maximum 5 MB. Do not upload patient images or records unless all required consent and privacy safeguards are in place.</small><label class="check-row"><input id="publishNow" type="checkbox" checked> Publish immediately</label><button class="btn btn-primary" type="submit">Save content</button><div class="form-message" id="contentMessage" role="status"></div></form></div></section>
-        <section class="admin-view" id="manageView" hidden><div class="editor-card"><div class="section-heading-row"><div><h2>Manage published content</h2><p class="muted">Edit is not available in this starter release; delete and recreate a post to correct it.</p></div><select id="manageFilter"><option value="all">All content</option><option value="update">Updates</option><option value="case">Case studies</option><option value="blog">Blogs</option><option value="gallery">Gallery</option></select></div><div id="manageList" class="manage-list">Loading content…</div></div></section>
-        <section class="admin-view" id="reviewsView" hidden><div class="editor-card"><h2>Patient reviews</h2><p class="muted">Only publish reviews that are genuine, appropriately consented and do not reveal confidential health information.</p><div id="adminReviews" class="manage-list">Loading reviews…</div></div></section>
-      </div>
+    <section class="login-card" id="loginPanel">
+      <h1>Doctor Admin Login</h1>
+      <p>Dr. Hina Murtaza Portfolio</p>
+      <form id="loginForm">
+        <label class="admin-label" for="loginEmail">Email address</label>
+        <input class="admin-field" id="loginEmail" type="email" autocomplete="username" required>
+        <label class="admin-label" for="loginPassword">Password</label>
+        <input class="admin-field" id="loginPassword" type="password" autocomplete="current-password" required>
+        <button type="submit" id="loginButton">Login</button>
+        <p id="loginMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+      <header class="admin-header">
+        <div>
+          <h1>Doctor Dashboard</h1>
+          <p>Dr. Hina Murtaza</p>
+        </div>
+        <button type="button" id="logoutButton">Logout</button>
+      </header>
+
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <button type="button" data-view="overview">Overview</button>
+        <button type="button" data-view="create">Create Article</button>
+        <button type="button" data-view="manage">Manage Content</button>
+        <button type="button" data-view="reviews">Patient Reviews</button>
+      </nav>
+
+      <section class="admin-view" id="overviewView">
+        <h2>Dashboard Overview</h2>
+        <div class="admin-stats">
+          <div><strong id="totalContent">0</strong><span>Total Content</span></div>
+          <div><strong id="publishedContent">0</strong><span>Published</span></div>
+          <div><strong id="pendingReviews">0</strong><span>Pending Reviews</span></div>
+        </div>
+        <p id="dashboardMessage" role="status"></p>
+      </section>
+
+      <section class="admin-view" id="createView" hidden>
+        <h2 id="editorHeading">Create New Content</h2>
+        <form id="contentForm">
+          <input type="hidden" id="editingId">
+
+          <label class="admin-label" for="contentType">Content type</label>
+          <select class="admin-field" id="contentType" required>
+            <option value="blog">Article / Blog</option>
+            <option value="update">News / Update</option>
+            <option value="case">Case Study</option>
+            <option value="gallery">Gallery</option>
+          </select>
+
+          <label class="admin-label" for="contentTitle">Title</label>
+          <input class="admin-field" id="contentTitle" maxlength="180" required placeholder="Enter article title">
+
+          <label class="admin-label" for="contentExcerpt">Short summary</label>
+          <textarea class="admin-field" id="contentExcerpt" rows="3" placeholder="A short introduction shown on the website"></textarea>
+
+          <label class="admin-label" for="seoTitle">SEO title</label>
+          <input class="admin-field" id="seoTitle" maxlength="70" placeholder="SEO title (recommended 50–60 characters)">
+
+          <label class="admin-label" for="seoDescription">SEO meta description</label>
+          <textarea class="admin-field" id="seoDescription" rows="3" maxlength="170" placeholder="Describe this article for search engines (recommended 140–160 characters)"></textarea>
+
+          <label class="admin-label" for="contentSlug">Article URL slug</label>
+          <input class="admin-field" id="contentSlug" maxlength="180" placeholder="e.g. laparoscopic-surgery-guide">
+          <p class="admin-muted">Use English letters, numbers and hyphens. Leave blank to generate from the title.</p>
+
+          <label class="admin-label">Article content</label>
+          <div class="editor-wrap">
+            <div id="editor"></div>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" id="previewButton">Preview Article</button>
+            <button type="button" id="clearPreviewButton">Hide Preview</button>
+          </div>
+
+          <section id="previewPanel" hidden>
+            <h3>Live Article Preview</h3>
+            <div class="editor-preview" id="previewContent"></div>
+          </section>
+
+          <label class="admin-label" for="contentImage">Featured image (optional)</label>
+          <input class="admin-field" id="contentImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="admin-muted">JPG, PNG or WebP. Maximum size: 5 MB.</p>
+          <div id="currentImage"></div>
+
+          <label class="admin-label">
+            <input type="checkbox" id="publishNow">
+            Publish immediately
+          </label>
+
+          <div class="editor-actions">
+            <button type="submit" id="saveContentButton">Save Content</button>
+            <button type="button" id="resetEditorButton">Clear Form</button>
+          </div>
+          <p id="contentMessage" role="status"></p>
+        </form>
+      </section>
+
+      <section class="admin-view" id="manageView" hidden>
+        <h2>Manage Website Content</h2>
+        <button type="button" id="refreshContentButton">Refresh Content</button>
+        <div id="manageList"></div>
+      </section>
+
+      <section class="admin-view" id="reviewsView" hidden>
+        <h2>Patient Reviews</h2>
+        <div id="reviewsList"></div>
+      </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script>
-</body></html>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
