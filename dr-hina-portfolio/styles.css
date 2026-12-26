@@ -72,3 +72,113 @@ label{display:block;font-size:11px;font-weight:700;color:#465b6c;margin:14px 0 6
   .doctor-portrait-frame { width: min(100%, 360px); margin: 0 auto; }
   .doctor-portrait-img { max-height: 520px; }
 }
+
+/* Rich article editor and admin dashboard additions */
+.admin-view[hidden],
+#dashboardPanel[hidden],
+#loginPanel[hidden],
+#previewPanel[hidden] {
+  display: none !important;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.admin-stats > div {
+  padding: 22px;
+  border-radius: 12px;
+  background: #eef7f7;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-stats strong {
+  font-size: 28px;
+}
+
+.admin-stats span {
+  font-size: 14px;
+}
+
+.admin-content-item {
+  padding: 18px;
+  margin: 14px 0;
+  border: 1px solid rgba(80, 120, 140, .25);
+  border-radius: 12px;
+}
+
+.admin-content-item img {
+  max-width: 100%;
+  height: auto;
+}
+
+.editor-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#editor .ql-editor {
+  min-height: 350px;
+  line-height: 1.7;
+}
+
+#editor .ql-editor h1,
+#editor .ql-editor h2,
+#editor .ql-editor h3 {
+  margin: 20px 0 10px;
+}
+
+#previewContent {
+  line-height: 1.8;
+}
+
+#previewContent img {
+  max-width: 100%;
+  height: auto;
+}
+
+#previewContent table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+#previewContent td,
+#previewContent th {
+  border: 1px solid #ccd5df;
+  padding: 9px;
+}
+
+.admin-field {
+  max-width: 100%;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.admin-error {
+  color: #c62828;
+}
+
+.admin-success {
+  color: #16834a;
+}
+
+@media(max-width:600px) {
+  #editor .ql-editor {
+    min-height: 260px;
+  }
+
+  .admin-content-item {
+    padding: 13px;
+  }
+}
+
