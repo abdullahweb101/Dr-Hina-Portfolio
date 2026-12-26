@@ -29,6 +29,275 @@
     .admin-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
     .admin-toolbar button{cursor:pointer}
     @media(max-width:650px){#editor{min-height:280px}}
+    
+/* =========================================
+   DR HINA ADMIN — ORIGINAL THEME RESTORATION
+========================================= */
+
+.admin-body {
+  background: #f2f7f7;
+  color: #203443;
+}
+
+.admin-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 35px auto;
+}
+
+#dashboardPanel {
+  background: #ffffff;
+  border: 1px solid #dce9e8;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 12px 40px rgba(28, 67, 75, .08);
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid #e3eded;
+}
+
+.admin-header h1 {
+  color: #183c4b;
+  margin: 0 0 5px;
+}
+
+.admin-header p {
+  color: #69818a;
+  margin: 0;
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e3eded;
+}
+
+.admin-nav button {
+  background: #edf6f5;
+  color: #235968;
+  border: 1px solid #d5e9e7;
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-nav button:hover,
+.admin-nav button:focus {
+  background: #d9efec;
+  border-color: #65aaa4;
+}
+
+.admin-view {
+  padding-top: 24px;
+}
+
+.admin-view h2 {
+  color: #1c4654;
+  margin-bottom: 20px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.admin-stats > div {
+  background: #eff8f7;
+  border: 1px solid #dcefeb;
+  border-radius: 13px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-stats strong {
+  color: #197d7b;
+  font-size: 30px;
+}
+
+.admin-stats span {
+  color: #607983;
+}
+
+.admin-label {
+  display: block;
+  color: #294b57;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 18px 0 7px;
+}
+
+.admin-field {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d4e2e2;
+  border-radius: 9px;
+  background: #fbfdfd;
+  color: #263f4a;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.admin-field:focus {
+  outline: none;
+  border-color: #379b98;
+  box-shadow: 0 0 0 3px rgba(55,155,152,.12);
+}
+
+.editor-wrap {
+  border: 1px solid #d4e2e2;
+  border-radius: 11px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.ql-toolbar.ql-snow {
+  background: #edf6f5;
+  border: 0;
+  border-bottom: 1px solid #d4e2e2;
+}
+
+.ql-container.ql-snow {
+  border: 0;
+  color: #263f4a;
+  font-family: inherit;
+}
+
+#editor .ql-editor {
+  min-height: 350px;
+  padding: 20px;
+  line-height: 1.8;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.admin-body button {
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#saveContentButton,
+#loginButton {
+  background: #238c89;
+  color: #ffffff;
+  border: 0;
+  padding: 12px 22px;
+}
+
+#saveContentButton:hover,
+#loginButton:hover {
+  background: #176f70;
+}
+
+#previewButton,
+#clearPreviewButton,
+#resetEditorButton,
+#refreshContentButton {
+  background: #edf6f5;
+  color: #235968;
+  border: 1px solid #d5e9e7;
+  padding: 11px 17px;
+}
+
+#logoutButton {
+  background: #fff1f0;
+  color: #a33d3a;
+  border: 1px solid #f0d6d3;
+  padding: 11px 18px;
+}
+
+#previewPanel {
+  margin: 20px 0;
+  padding: 20px;
+  background: #f2f8f7;
+  border: 1px solid #dcebea;
+  border-radius: 12px;
+}
+
+.editor-preview {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 22px;
+  color: #263f4a;
+  line-height: 1.8;
+}
+
+.admin-content-item {
+  background: #fbfdfd;
+  border: 1px solid #deebea;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+.admin-content-item h3 {
+  color: #1e5961;
+}
+
+.admin-muted {
+  color: #71858b;
+}
+
+.admin-error {
+  color: #c0392b;
+}
+
+.admin-success {
+  color: #23834c;
+}
+
+.login-card {
+  max-width: 460px;
+  margin: 70px auto;
+  background: #ffffff;
+  border: 1px solid #dce9e8;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 12px 40px rgba(28, 67, 75, .08);
+}
+
+.login-card h1 {
+  color: #1c4654;
+}
+
+@media(max-width:700px) {
+  #dashboardPanel {
+    padding: 17px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-header {
+    align-items: flex-start;
+  }
+
+  .admin-nav button {
+    flex: 1 1 42%;
+  }
+
+  #editor .ql-editor {
+    min-height: 270px;
+  }
+}
+
   </style>
 </head>
 <body class="admin-body">
