@@ -1,3 +1,4 @@
+
 /* =========================================================
    DR HINA PORTFOLIO — PUBLIC WEBSITE
    Dynamic content + separate detail pages
@@ -183,53 +184,113 @@
   }
 
   // Approved patient reviews only
+  // Initially show 3 latest reviews
+  // Show More button displays all remaining reviews
+
   async function loadReviews() {
     const container = $("#reviewsList");
 
     if (!container || !client) return;
+
+    // Remove an old button if reviews are loaded again
+    const oldButton = $("#showMoreReviews");
+    if (oldButton) oldButton.remove();
 
     try {
       const { data, error } = await client
         .from("patient_reviews")
         .select("id,display_name,rating,message,created_at")
         .eq("is_approved", true)
-        .order("created_at", { ascending: false })
-        .limit(8);
+        .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      container.innerHTML = data && data.length
-        ? data.map((review) => {
-            const rating = Math.max(
-              0,
-              Math.min(5, Number(review.rating) || 0)
-            );
+      const reviews = data || [];
+      const initialLimit = 3;
+      let showAllReviews = false;
 
-            return `
-              <article class="review-card">
-
-                <div class="stars">
-                  ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
-                </div>
-
-                <p>“${escapeHTML(review.message)}”</p>
-
-                <strong>
-                  ${escapeHTML(review.display_name)}
-                </strong>
-
-                <small>
-                  ${escapeHTML(formatDate(review.created_at))}
-                </small>
-
-              </article>
-            `;
-          }).join("")
-        : `
+      if (!reviews.length) {
+        container.innerHTML = `
           <div class="empty-state">
             No public reviews yet.
           </div>
         `;
+        return;
+      }
+
+      function renderReviews() {
+        const visibleReviews = showAllReviews
+          ? reviews
+          : reviews.slice(0, initialLimit);
+
+        container.innerHTML = visibleReviews.map((review) => {
+          const rating = Math.max(
+            0,
+            Math.min(5, Number(review.rating) || 0)
+          );
+
+          return `
+            <article class="review-card">
+
+              <div class="stars">
+                ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
+              </div>
+
+              <p>“${escapeHTML(review.message)}”</p>
+
+              <strong>
+                ${escapeHTML(review.display_name)}
+              </strong>
+
+              <small>
+                ${escapeHTML(formatDate(review.created_at))}
+              </small>
+
+            </article>
+          `;
+        }).join("");
+      }
+
+      renderReviews();
+
+      // Create Show More / Show Less button only
+      // when there are more than 3 approved reviews.
+      if (reviews.length > initialLimit) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.id = "showMoreReviews";
+        button.className = "btn btn-light";
+        button.textContent = "Show More Reviews";
+        button.setAttribute("aria-expanded", "false");
+
+        button.style.marginTop = "24px";
+        button.style.cursor = "pointer";
+
+        button.addEventListener("click", () => {
+          showAllReviews = !showAllReviews;
+
+          renderReviews();
+
+          button.textContent = showAllReviews
+            ? "Show Less Reviews"
+            : "Show More Reviews";
+
+          button.setAttribute(
+            "aria-expanded",
+            String(showAllReviews)
+          );
+
+          if (!showAllReviews) {
+            container.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          }
+        });
+
+        container.insertAdjacentElement("afterend", button);
+      }
 
     } catch (error) {
       console.warn("Could not load reviews:", error);
