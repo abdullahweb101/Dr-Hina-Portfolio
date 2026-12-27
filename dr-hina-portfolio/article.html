@@ -1,127 +1,230 @@
-
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Medical Article | Dr. Hina Murtaza</title>
+  <title>Content | Dr. Hina Murtaza</title>
 
   <meta
     name="description"
-    content="Medical information from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi, Pakistan."
+    content="Medical updates, case studies and articles from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon."
   >
 
   <meta name="robots" content="index,follow">
 
-  <link
-    rel="canonical"
-    href="https://dr-hina-portfolio.abdullahweb101.workers.dev/article.html"
-  >
-
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Dr. Hina Murtaza">
-
   <link rel="stylesheet" href="styles.css">
 
   <style>
-    .article-page {
-      max-width: 900px;
-      margin: 50px auto;
-      padding: 24px;
+    .detail-page {
+      width: min(920px, calc(100% - 36px));
+      margin: 55px auto 80px;
     }
 
-    .article-page h1 {
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+      color: #278f8e;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .detail-back:hover {
+      text-decoration: underline;
+    }
+
+    .detail-article {
+      background: #ffffff;
+      border: 1px solid #e1e8e9;
+      border-radius: 18px;
+      padding: clamp(22px, 5vw, 48px);
+      box-shadow: 0 12px 35px rgba(20, 40, 55, .06);
+    }
+
+    .detail-category {
+      display: inline-block;
+      color: #278f8e;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .detail-article h1 {
+      color: #142b40;
       font-size: clamp(30px, 5vw, 46px);
       line-height: 1.2;
+      margin: 0 0 16px;
     }
 
-    .article-cover {
+    .detail-meta {
+      color: #77838d;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .detail-excerpt {
+      color: #65727d;
+      font-size: 18px;
+      line-height: 1.8;
+      margin: 18px 0 26px;
+    }
+
+    .detail-cover {
       width: 100%;
-      max-height: 440px;
+      max-height: 480px;
       object-fit: cover;
-      border-radius: 16px;
-      margin: 20px 0;
+      border-radius: 14px;
+      margin: 10px 0 30px;
     }
 
-    .article-content {
+    .detail-content {
+      color: #53616d;
       font-size: 17px;
-      line-height: 1.85;
+      line-height: 1.9;
       overflow-wrap: anywhere;
     }
 
-    .article-content h1,
-    .article-content h2,
-    .article-content h3 {
-      line-height: 1.3;
-      margin: 28px 0 12px;
+    .detail-content h1,
+    .detail-content h2,
+    .detail-content h3 {
+      color: #142b40;
+      line-height: 1.35;
+      margin: 30px 0 12px;
     }
 
-    .article-content img {
+    .detail-content h2 {
+      font-size: 27px;
+    }
+
+    .detail-content h3 {
+      font-size: 21px;
+    }
+
+    .detail-content p {
+      margin: 0 0 18px;
+    }
+
+    .detail-content ul,
+    .detail-content ol {
+      padding-left: 26px;
+      margin-bottom: 22px;
+    }
+
+    .detail-content li {
+      margin-bottom: 8px;
+    }
+
+    .detail-content img {
       max-width: 100%;
       height: auto;
       border-radius: 12px;
     }
 
-    .article-content table {
+    .detail-content table {
       width: 100%;
       border-collapse: collapse;
       display: block;
       overflow-x: auto;
     }
 
-    .article-content th,
-    .article-content td {
-      border: 1px solid #cbd5df;
+    .detail-content th,
+    .detail-content td {
+      border: 1px solid #d9e2e5;
       padding: 10px;
       text-align: left;
     }
 
-    .article-content blockquote {
+    .detail-content blockquote {
       border-left: 4px solid #2b9b9a;
-      padding: 10px 18px;
-      margin: 20px 0;
+      padding: 12px 20px;
+      margin: 24px 0;
       background: #edf7f7;
+      color: #435b65;
     }
 
-    .article-content a {
+    .detail-content a {
+      color: #278f8e;
       overflow-wrap: anywhere;
     }
 
-    .article-meta {
-      opacity: .7;
-      font-size: 14px;
+    .detail-footer {
+      border-top: 1px solid #e4eaec;
+      margin-top: 40px;
+      padding-top: 25px;
+      color: #65727d;
+      line-height: 1.8;
     }
 
-    .article-back {
-      display: inline-block;
-      margin-bottom: 20px;
+    .detail-footer a {
+      color: #278f8e;
+      font-weight: 700;
     }
 
-    #articleError {
-      padding: 30px;
-      border-radius: 12px;
+    .detail-error {
+      text-align: center;
+      padding: 60px 24px;
+      background: #fff;
+      border: 1px solid #e1e8e9;
+      border-radius: 16px;
+    }
+
+    .detail-error h1 {
+      color: #142b40;
+    }
+
+    .detail-error p {
+      color: #65727d;
+    }
+
+    .detail-error a {
+      color: #278f8e;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .detail-page {
+        margin-top: 30px;
+      }
+
+      .detail-article {
+        padding: 22px 18px;
+      }
+
+      .detail-content {
+        font-size: 16px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <main class="article-page">
+  <main class="detail-page">
 
-    <a class="article-back" href="index.html#blogs">
-      ← Back to Articles
+    <a class="detail-back" id="backLink" href="index.html#updates">
+      ← Back to Website
     </a>
 
-    <article id="articleContainer">
-      <p>Loading article...</p>
+    <article class="detail-article" id="articleContainer">
+      <p>Loading content...</p>
     </article>
 
-    <div id="articleError" hidden>
-      <h2>Article not found</h2>
-      <p>This article may have been removed or is not published.</p>
-      <a href="index.html#blogs">Return to website</a>
-    </div>
+    <section class="detail-error" id="articleError" hidden>
+      <h1>Content Not Found</h1>
+
+      <p>
+        This content may have been removed or is not currently published.
+      </p>
+
+      <a href="index.html">
+        Return to Website
+      </a>
+    </section>
 
   </main>
 
@@ -131,8 +234,16 @@
 
   <script>
     (async function () {
-      const container = document.getElementById("articleContainer");
-      const errorBox = document.getElementById("articleError");
+      "use strict";
+
+      const container =
+        document.getElementById("articleContainer");
+
+      const errorBox =
+        document.getElementById("articleError");
+
+      const backLink =
+        document.getElementById("backLink");
 
       function escapeHTML(value) {
         return String(value || "").replace(/[&<>"']/g, function (char) {
@@ -146,22 +257,116 @@
         });
       }
 
+      function safeImageUrl(value) {
+        if (!value) return "";
+
+        try {
+          const url = new URL(value, window.location.origin);
+
+          if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+          ) {
+            return "";
+          }
+
+          return url.href;
+
+        } catch {
+          return "";
+        }
+      }
+
       function safeBody(body) {
         const value = String(body || "");
 
+        const html = value.trim().startsWith("<")
+          ? value
+          : escapeHTML(value).replace(/\n/g, "<br>");
+
         if (window.DOMPurify) {
-          return window.DOMPurify.sanitize(
-            value.trim().startsWith("<")
-              ? value
-              : escapeHTML(value).replace(/\n/g, "<br>"),
-            {
-              USE_PROFILES: { html: true },
-              ADD_ATTR: ["target", "rel"]
-            }
-          );
+          return window.DOMPurify.sanitize(html, {
+            USE_PROFILES: { html: true },
+            ADD_ATTR: ["target", "rel"]
+          });
         }
 
         return escapeHTML(value).replace(/\n/g, "<br>");
+      }
+
+      function formatDate(value) {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "";
+
+        return date.toLocaleDateString("en-PK", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      }
+
+      function updateMeta(name, content) {
+        if (!content) return;
+
+        let tag = document.querySelector(
+          `meta[name="${name}"]`
+        );
+
+        if (!tag) {
+          tag = document.createElement("meta");
+          tag.setAttribute("name", name);
+          document.head.appendChild(tag);
+        }
+
+        tag.setAttribute("content", content);
+      }
+
+      function updateProperty(property, content) {
+        if (!content) return;
+
+        let tag = document.querySelector(
+          `meta[property="${property}"]`
+        );
+
+        if (!tag) {
+          tag = document.createElement("meta");
+          tag.setAttribute("property", property);
+          document.head.appendChild(tag);
+        }
+
+        tag.setAttribute("content", content);
+      }
+
+      function getSection(type) {
+        switch (type) {
+          case "update":
+            return {
+              label: "Professional Update",
+              url: "index.html#updates"
+            };
+
+          case "case":
+            return {
+              label: "Case Study",
+              url: "index.html#cases"
+            };
+
+          case "gallery":
+            return {
+              label: "Gallery",
+              url: "index.html#gallery"
+            };
+
+          case "blog":
+          default:
+            return {
+              label: "Article",
+              url: "index.html#blogs"
+            };
+        }
       }
 
       try {
@@ -170,13 +375,19 @@
           !window.SUPABASE_ANON_KEY ||
           !window.supabase
         ) {
-          throw new Error("Article service is not configured.");
+          throw new Error(
+            "Content service is not configured."
+          );
         }
 
-        const slug = new URLSearchParams(location.search).get("slug");
+        const params =
+          new URLSearchParams(window.location.search);
 
-        if (!slug) {
-          throw new Error("Missing article slug.");
+        const slug = params.get("slug");
+        const id = params.get("id");
+
+        if (!slug && !id) {
+          throw new Error("Missing content identifier.");
         }
 
         const client = window.supabase.createClient(
@@ -184,17 +395,25 @@
           window.SUPABASE_ANON_KEY
         );
 
-        const { data, error } = await client
+        let query = client
           .from("content_items")
           .select(
-            "title,excerpt,body,image_url,created_at,seo_title,seo_description,slug"
+            "id,type,title,excerpt,body,image_url,created_at,slug,seo_title,seo_description"
           )
-          .eq("slug", slug)
-          .eq("is_published", true)
-          .single();
+          .eq("is_published", true);
+
+        // ID is preferred for exact record matching.
+        // Slug is used when ID is not supplied.
+        if (id) {
+          query = query.eq("id", id);
+        } else {
+          query = query.eq("slug", slug);
+        }
+
+        const { data, error } = await query.single();
 
         if (error || !data) {
-          throw error || new Error("Article not found.");
+          throw error || new Error("Content not found.");
         }
 
         const title = data.seo_title || data.title;
@@ -202,103 +421,120 @@
         const description =
           data.seo_description ||
           data.excerpt ||
-          "Medical information from Dr. Hina Murtaza.";
+          "Professional updates and medical information from Dr. Hina Murtaza.";
 
-        document.title = title + " | Dr. Hina Murtaza";
+        const section = getSection(data.type);
 
-        const descriptionTag = document.querySelector(
-          'meta[name="description"]'
-        );
+        backLink.href = section.url;
+        backLink.textContent = "← Back to " + section.label + "s";
 
-        if (descriptionTag) {
-          descriptionTag.setAttribute("content", description);
-        }
+        document.title =
+          title + " | Dr. Hina Murtaza";
+
+        updateMeta("description", description);
 
         const canonicalUrl =
-          location.origin +
-          location.pathname +
+          window.location.origin +
+          window.location.pathname +
           "?slug=" +
-          encodeURIComponent(data.slug);
+          encodeURIComponent(data.slug || slug || "");
 
-        const canonicalTag = document.querySelector(
+        let canonicalTag = document.querySelector(
           'link[rel="canonical"]'
         );
 
-        if (canonicalTag) {
-          canonicalTag.href = canonicalUrl;
+        if (!canonicalTag) {
+          canonicalTag = document.createElement("link");
+          canonicalTag.rel = "canonical";
+          document.head.appendChild(canonicalTag);
         }
 
-        function addMeta(property, content) {
-          if (!content) return;
+        canonicalTag.href = canonicalUrl;
 
-          const tag = document.createElement("meta");
-          tag.setAttribute("property", property);
-          tag.content = content;
-          document.head.appendChild(tag);
+        updateProperty("og:type", "article");
+        updateProperty("og:site_name", "Dr. Hina Murtaza");
+        updateProperty("og:title", title);
+        updateProperty("og:description", description);
+        updateProperty("og:url", canonicalUrl);
+
+        const imageUrl = safeImageUrl(data.image_url);
+
+        if (imageUrl) {
+          updateProperty("og:image", imageUrl);
         }
 
-        addMeta("og:title", title);
-        addMeta("og:description", description);
-        addMeta("og:url", canonicalUrl);
-        addMeta("og:image", data.image_url);
-        addMeta("twitter:card", data.image_url
-          ? "summary_large_image"
-          : "summary");
+        updateMeta(
+          "twitter:card",
+          imageUrl ? "summary_large_image" : "summary"
+        );
 
-        const image = data.image_url
+        const date = formatDate(data.created_at);
+
+        const image = imageUrl
           ? `
             <img
-              class="article-cover"
-              src="${escapeHTML(data.image_url)}"
+              class="detail-cover"
+              src="${escapeHTML(imageUrl)}"
               alt="${escapeHTML(data.title)}"
             >
           `
           : "";
 
-        const date = data.created_at
-          ? new Date(data.created_at).toLocaleDateString("en-PK", {
-              day: "numeric",
-              month: "long",
-              year: "numeric"
-            })
-          : "";
-
         container.innerHTML = `
           <header>
-            <p class="article-meta">
-              Dr. Hina Murtaza · ${escapeHTML(date)}
-            </p>
 
-            <h1>${escapeHTML(data.title)}</h1>
+            <span class="detail-category">
+              ${escapeHTML(section.label)}
+            </span>
+
+            <h1>
+              ${escapeHTML(data.title)}
+            </h1>
+
+            <div class="detail-meta">
+              Dr. Hina Murtaza
+              ${date ? " · " + escapeHTML(date) : ""}
+            </div>
 
             ${
               data.excerpt
-                ? `<p>${escapeHTML(data.excerpt)}</p>`
+                ? `
+                  <p class="detail-excerpt">
+                    ${escapeHTML(data.excerpt)}
+                  </p>
+                `
                 : ""
             }
+
           </header>
 
           ${image}
 
-          <div class="article-content">
+          <div class="detail-content">
             ${safeBody(data.body)}
           </div>
 
-          <footer>
-            <hr>
+          <footer class="detail-footer">
 
             <p>
-              Medical information by Dr. Hina Murtaza,
+              This content is shared by Dr. Hina Murtaza,
               Consultant General and Laparoscopic Surgeon,
               Rawalpindi, Pakistan.
+            </p>
+
+            <p>
+              For appointments and further information,
+              please visit the contact section.
             </p>
 
             <a href="index.html#contact">
               Contact / Appointment
             </a>
+
           </footer>
         `;
 
+        // Structured data
         const structuredData = {
           "@context": "https://schema.org",
           "@type": "Article",
@@ -312,18 +548,19 @@
             "@type": "Person",
             "name": "Dr. Hina Murtaza"
           },
-          "datePublished": data.created_at,
+          "datePublished": data.created_at || undefined,
           "mainEntityOfPage": canonicalUrl,
-          "image": data.image_url || undefined
+          "image": imageUrl || undefined
         };
 
         const schema = document.createElement("script");
         schema.type = "application/ld+json";
         schema.textContent = JSON.stringify(structuredData);
+
         document.head.appendChild(schema);
 
       } catch (error) {
-        console.error("Article loading error:", error);
+        console.error("Content loading error:", error);
 
         container.hidden = true;
         errorBox.hidden = false;
