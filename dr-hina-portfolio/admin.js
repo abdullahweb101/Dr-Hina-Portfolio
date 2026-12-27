@@ -2,7 +2,7 @@
 /* =========================================================
    DR HINA PORTFOLIO — SECURE ADMIN DASHBOARD
    Login -> Supabase Authentication -> Admin Verification
-   -> Dashboard
+   Appointment Management + Content + Patient Reviews
    ========================================================= */
 
 (() => {
@@ -245,7 +245,13 @@
   }
 
   function switchView(viewName) {
-    const allowed = ["overview", "create", "manage", "reviews"];
+    const allowed = [
+      "overview",
+      "create",
+      "manage",
+      "reviews",
+      "appointments"
+    ];
 
     if (!allowed.includes(viewName)) return;
     if (!currentUser) return;
@@ -268,22 +274,30 @@
     if (viewName === "overview") refreshStats();
     if (viewName === "manage") loadManage();
     if (viewName === "reviews") loadReviews();
+    if (viewName === "appointments") loadAppointments();
   }
 
   async function refreshStats() {
     if (!currentUser) return;
 
     try {
-      const [contentResult, reviewResult] = await Promise.all([
+      const [
+        contentResult,
+        reviewResult,
+        appointmentResult
+      ] = await Promise.all([
         db.from("content_items").select("id,is_published"),
-        db.from("patient_reviews").select("id,is_approved")
+        db.from("patient_reviews").select("id,is_approved"),
+        db.from("appointments").select("id,status")
       ]);
 
       if (contentResult.error) throw contentResult.error;
       if (reviewResult.error) throw reviewResult.error;
+      if (appointmentResult.error) throw appointmentResult.error;
 
       const content = contentResult.data || [];
       const reviews = reviewResult.data || [];
+      const appointments = appointmentResult.data || [];
 
       $("totalContent").textContent = content.length;
 
@@ -294,6 +308,12 @@
       $("pendingReviews").textContent = reviews.filter(
         review => review.is_approved === false
       ).length;
+
+      if ($("pendingAppointments")) {
+        $("pendingAppointments").textContent = appointments.filter(
+          appointment => appointment.status === "pending"
+        ).length;
+      }
 
       message(
         $("dashboardMessage"),
@@ -421,6 +441,278 @@
     }
   }
 
+  /* =========================================================
+     APPOINTMENT MANAGEMENT
+     ========================================================= */
+
+  function appointmentStatusLabel(status) {
+    const labels = {
+      pending: "Pending approval",
+      approved: "Approved",
+      rejected: "Rejected",
+      rescheduled: "Rescheduled",
+      completed: "Completed"
+    };
+
+    return labels[status] || status || "Unknown";
+  }
+
+  async function loadAppointments() {
+    if (!currentUser) return;
+
+    const container = $("appointmentsList");
+    if (!container) return;
+
+    container.textContent = "Loading appointment requests...";
+    message($("appointmentsMessage"), "");
+
+    try {
+      const { data, error } = await db
+        .from("appointments")
+        .select(`
+          id,
+          patient_name,
+          phone,
+          email,
+          preferred_date,
+          preferred_time,
+          appointment_type,
+          message,
+          status,
+          admin_note,
+          created_at,
+          updated_at
+        `)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      const filter = $("appointmentStatusFilter")?.value || "all";
+
+      const appointments = (data || []).filter((item) =>
+        filter === "all" ? true : item.status === filter
+      );
+
+      if (!appointments.length) {
+        container.textContent = filter === "all"
+          ? "No appointment requests found."
+          : "No appointments found for this status.";
+        return;
+      }
+
+      container.innerHTML = appointments.map((item) => {
+        const date = escapeHTML(item.preferred_date || "Not provided");
+        const time = escapeHTML(item.preferred_time || "Not provided");
+        const status = escapeHTML(
+          appointmentStatusLabel(item.status)
+        );
+
+        const note = item.admin_note
+          ? `<p><strong>Admin note:</strong> ${escapeHTML(item.admin_note)}</p>`
+          : "";
+
+        const patientMessage = item.message
+          ? `<p><strong>Patient message:</strong> ${escapeHTML(item.message)}</p>`
+          : "";
+
+        let actions = "";
+
+        if (item.status === "pending") {
+          actions = `
+            <button type="button" class="admin-approve"
+              data-appointment-action="approve"
+              data-id="${escapeHTML(item.id)}">
+              Approve
+            </button>
+
+            <button type="button" class="admin-delete"
+              data-appointment-action="reject"
+              data-id="${escapeHTML(item.id)}">
+              Reject
+            </button>
+
+            <button type="button" class="admin-edit"
+              data-appointment-reschedule="${escapeHTML(item.id)}">
+              Reschedule
+            </button>
+          `;
+        } else if (
+          item.status === "approved" ||
+          item.status === "rescheduled"
+        ) {
+          actions = `
+            <button type="button" class="admin-approve"
+              data-appointment-action="complete"
+              data-id="${escapeHTML(item.id)}">
+              Mark Completed
+            </button>
+
+            <button type="button" class="admin-edit"
+              data-appointment-reschedule="${escapeHTML(item.id)}">
+              Reschedule
+            </button>
+
+            <button type="button" class="admin-delete"
+              data-appointment-action="reject"
+              data-id="${escapeHTML(item.id)}">
+              Reject
+            </button>
+          `;
+        }
+
+        return `
+          <article class="admin-content-item">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+              <h3>${escapeHTML(item.patient_name || "Patient")}</h3>
+              <strong>${status}</strong>
+            </div>
+
+            <p><strong>Phone:</strong> ${escapeHTML(item.phone || "")}</p>
+            <p><strong>Email:</strong> ${escapeHTML(item.email || "")}</p>
+            <p><strong>Requested date:</strong> ${date}</p>
+            <p><strong>Requested time:</strong> ${time}</p>
+            <p><strong>Appointment type:</strong> ${escapeHTML(item.appointment_type || "")}</p>
+
+            ${patientMessage}
+            ${note}
+
+            <small class="admin-muted">
+              Submitted: ${escapeHTML(formatDate(item.created_at))}
+            </small>
+
+            <div class="admin-actions">${actions}</div>
+          </article>
+        `;
+      }).join("");
+
+    } catch (error) {
+      container.textContent =
+        "Could not load appointments: " + error.message;
+
+      message(
+        $("appointmentsMessage"),
+        "Check that the appointments table and admin RLS policies are set up correctly.",
+        "admin-error"
+      );
+    }
+  }
+
+  async function updateAppointment(id, status) {
+    if (!currentUser) return;
+
+    const prompts = {
+      approve: {
+        next: "approved",
+        confirm: "Approve this appointment request?"
+      },
+      reject: {
+        next: "rejected",
+        confirm: "Reject this appointment request?"
+      },
+      complete: {
+        next: "completed",
+        confirm: "Mark this appointment as completed?"
+      }
+    };
+
+    const action = prompts[status];
+
+    if (!action) return;
+    if (!confirm(action.confirm)) return;
+
+    try {
+      const { error } = await db
+        .from("appointments")
+        .update({
+          status: action.next,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      message(
+        $("appointmentsMessage"),
+        "Appointment status updated.",
+        "admin-success"
+      );
+
+      await loadAppointments();
+      await refreshStats();
+
+    } catch (error) {
+      message(
+        $("appointmentsMessage"),
+        "Could not update appointment: " + error.message,
+        "admin-error"
+      );
+    }
+  }
+
+  async function rescheduleAppointment(id) {
+    if (!currentUser) return;
+
+    const date = prompt(
+      "Enter the new appointment date (YYYY-MM-DD):"
+    );
+
+    if (date === null) return;
+
+    const parsed = new Date(date + "T00:00:00");
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      Number.isNaN(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== date
+    ) {
+      alert("Please enter a valid date in YYYY-MM-DD format.");
+      return;
+    }
+
+    const time = prompt(
+      "Enter the new appointment time (e.g. Morning, Afternoon, 10:30 AM):"
+    );
+
+    if (time === null || !time.trim()) return;
+
+    const note = prompt("Optional note for the patient:") || "";
+
+    try {
+      const { error } = await db
+        .from("appointments")
+        .update({
+          preferred_date: date,
+          preferred_time: time.trim(),
+          status: "rescheduled",
+          admin_note: note.trim(),
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      message(
+        $("appointmentsMessage"),
+        "Appointment rescheduled successfully.",
+        "admin-success"
+      );
+
+      await loadAppointments();
+      await refreshStats();
+
+    } catch (error) {
+      message(
+        $("appointmentsMessage"),
+        "Could not reschedule appointment: " + error.message,
+        "admin-error"
+      );
+    }
+  }
+
+  /* =========================================================
+     IMAGE UPLOAD
+     ========================================================= */
+
   async function uploadImage(file) {
     if (!file) return currentImageUrl;
 
@@ -461,6 +753,10 @@
     return data.publicUrl;
   }
 
+  /* =========================================================
+     CONTENT EDITOR
+     ========================================================= */
+
   function clearForm() {
     if ($("contentForm")) $("contentForm").reset();
 
@@ -484,7 +780,11 @@
     event.preventDefault();
 
     if (!currentUser) {
-      message($("contentMessage"), "Please log in first.", "admin-error");
+      message(
+        $("contentMessage"),
+        "Please log in first.",
+        "admin-error"
+      );
       return;
     }
 
@@ -683,6 +983,10 @@
     }
   }
 
+  /* =========================================================
+     EVENT LISTENERS
+     ========================================================= */
+
   function bindEvents() {
     $("loginForm").addEventListener("submit", login);
     $("logoutButton").addEventListener("click", logout);
@@ -739,7 +1043,50 @@
         deleteReview(deleteButton.dataset.deleteReview);
       }
     });
+
+    if ($("refreshAppointmentsButton")) {
+      $("refreshAppointmentsButton").addEventListener(
+        "click",
+        loadAppointments
+      );
+    }
+
+    if ($("appointmentStatusFilter")) {
+      $("appointmentStatusFilter").addEventListener(
+        "change",
+        loadAppointments
+      );
+    }
+
+    if ($("appointmentsList")) {
+      $("appointmentsList").addEventListener("click", (event) => {
+        const actionButton = event.target.closest(
+          "[data-appointment-action]"
+        );
+
+        const rescheduleButton = event.target.closest(
+          "[data-appointment-reschedule]"
+        );
+
+        if (actionButton) {
+          updateAppointment(
+            actionButton.dataset.id,
+            actionButton.dataset.appointmentAction
+          );
+        }
+
+        if (rescheduleButton) {
+          rescheduleAppointment(
+            rescheduleButton.dataset.appointmentReschedule
+          );
+        }
+      });
+    }
   }
+
+  /* =========================================================
+     INITIALIZATION
+     ========================================================= */
 
   async function start() {
     // First paint must always show login, never dashboard.
