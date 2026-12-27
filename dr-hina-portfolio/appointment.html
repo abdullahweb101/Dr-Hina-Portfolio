@@ -1,9 +1,9 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Book an Appointment | Dr. Hina Murtaza</title>
   <meta name="description" content="Request an appointment with Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi, Pakistan.">
@@ -64,6 +64,7 @@
       color: #243447;
       font: 14px Arial, sans-serif;
       outline: none;
+      box-sizing: border-box;
     }
 
     .appointment-form input:focus,
@@ -148,12 +149,15 @@
   <div class="topline">
     <div class="container topline-inner">
       <span>Dr. Hina Murtaza · Rawalpindi, Pakistan</span>
-      <a href="mailto:drhinajanjua@gmail.com">drhinajanjua@gmail.com</a>
+      <a href="mailto:drhinajanjua@gmail.com">
+        drhinajanjua@gmail.com
+      </a>
     </div>
   </div>
 
   <header class="site-header">
     <div class="container nav-wrap">
+
       <a class="brand" href="index.html">
         <span class="brand-mark">HM</span>
         <span>
@@ -162,11 +166,15 @@
         </span>
       </a>
 
-      <a href="index.html" class="btn btn-light">Back to Website</a>
+      <a href="index.html" class="btn btn-light">
+        Back to Website
+      </a>
+
     </div>
   </header>
 
   <main class="appointment-section">
+
     <div class="appointment-wrap">
 
       <a href="index.html" class="back-home">
@@ -249,6 +257,7 @@
           </div>
 
           <label for="appointmentType">Appointment Type *</label>
+
           <select id="appointmentType" required>
             <option value="">Select consultation type</option>
             <option value="General Surgery Consultation">
@@ -263,12 +272,12 @@
             <option value="Other">Other</option>
           </select>
 
-          <label for="appointmentMessage">
+          <label for="patientMessage">
             Additional Message (Optional)
           </label>
 
           <textarea
-            id="appointmentMessage"
+            id="patientMessage"
             maxlength="1000"
             placeholder="Write any relevant appointment information..."
           ></textarea>
@@ -282,7 +291,7 @@
           </button>
 
           <div
-            id="appointmentMessage"
+            id="appointmentFeedback"
             class="appointment-message"
             role="status"
             aria-live="polite"
@@ -298,7 +307,9 @@
         </div>
 
       </section>
+
     </div>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -310,26 +321,35 @@
 
       const form = document.getElementById("appointmentForm");
       const submitButton = document.getElementById("appointmentSubmit");
-      const messageBox = document.getElementById("appointmentMessage");
-
+      const feedback = document.getElementById("appointmentFeedback");
       const dateInput = document.getElementById("appointmentDate");
 
-      // Prevent selecting dates in the past.
-      const today = new Date();
-      const localToday = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-      ].join("-");
+      function getLocalDate() {
+        const now = new Date();
 
-      dateInput.min = localToday;
+        return [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0")
+        ].join("-");
+      }
 
-      let db;
+      const today = getLocalDate();
+      dateInput.min = today;
+
+      let db = null;
+
+      function showMessage(text, type) {
+        feedback.textContent = text;
+        feedback.className = "appointment-message " + type;
+      }
 
       try {
-        if (!window.supabase ||
-            !window.SUPABASE_URL ||
-            !window.SUPABASE_ANON_KEY) {
+        if (
+          !window.supabase ||
+          !window.SUPABASE_URL ||
+          !window.SUPABASE_ANON_KEY
+        ) {
           throw new Error("Website database configuration is missing.");
         }
 
@@ -337,18 +357,15 @@
           window.SUPABASE_URL,
           window.SUPABASE_ANON_KEY
         );
+
       } catch (error) {
-        messageBox.textContent = error.message;
-        messageBox.className = "appointment-message error";
+        showMessage(error.message, "error");
       }
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         if (!db) return;
-
-        messageBox.textContent = "";
-        messageBox.className = "appointment-message";
 
         const patientName =
           document.getElementById("patientName").value.trim();
@@ -368,17 +385,15 @@
           document.getElementById("appointmentType").value;
 
         const patientMessage =
-          document.getElementById("appointmentMessage").value.trim();
+          document.getElementById("patientMessage").value.trim();
 
         if (patientName.length < 2) {
-          messageBox.textContent = "Please enter your full name.";
-          messageBox.className = "appointment-message error";
+          showMessage("Please enter your full name.", "error");
           return;
         }
 
-        if (preferredDate < localToday) {
-          messageBox.textContent = "Please select a future date.";
-          messageBox.className = "appointment-message error";
+        if (preferredDate < getLocalDate()) {
+          showMessage("Please select a future date.", "error");
           return;
         }
 
@@ -402,29 +417,30 @@
           if (error) throw error;
 
           form.reset();
-          dateInput.min = localToday;
+          dateInput.min = getLocalDate();
 
-          messageBox.textContent =
+          showMessage(
             "Your appointment request has been submitted successfully. " +
             "It is pending review. The administration will contact you " +
-            "after checking availability.";
-
-          messageBox.className = "appointment-message success";
+            "after checking availability.",
+            "success"
+          );
 
         } catch (error) {
           console.error("Appointment submission error:", error);
 
-          messageBox.textContent =
+          showMessage(
             "We could not submit your request. Please try again later " +
-            "or contact the clinic directly.";
-
-          messageBox.className = "appointment-message error";
+            "or contact the clinic directly.",
+            "error"
+          );
 
         } finally {
           submitButton.disabled = false;
           submitButton.textContent = "Submit Appointment Request";
         }
       });
+
     })();
   </script>
 
