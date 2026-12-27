@@ -102,7 +102,8 @@
     #previewButton,
     #clearPreviewButton,
     #resetEditorButton,
-    #refreshContentButton {
+    #refreshContentButton,
+    #refreshAppointmentsButton {
       background: #eaf5f3;
       color: #173650;
     }
@@ -165,7 +166,8 @@
 
     #contentMessage,
     #loginMessage,
-    #dashboardMessage {
+    #dashboardMessage,
+    #appointmentsMessage {
       font-size: 13px;
       margin-top: 12px;
     }
@@ -183,6 +185,19 @@
     .admin-approve {
       background: #e8f5ed;
       color: #247a59;
+    }
+
+    .appointment-card p {
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .appointment-card h3 {
+      margin-bottom: 12px;
+    }
+
+    #appointmentStatusFilter {
+      min-width: 170px;
     }
 
     @media (max-width: 800px) {
@@ -212,7 +227,7 @@
 
 <main class="admin-shell">
 
-  <!-- LOGIN: ALWAYS VISIBLE FIRST -->
+  <!-- LOGIN -->
   <section class="login-card" id="loginPanel">
 
     <div class="brand">
@@ -261,7 +276,7 @@
   </section>
 
 
-  <!-- DASHBOARD: HIDDEN UNTIL ADMIN VERIFICATION -->
+  <!-- DASHBOARD -->
   <section class="dashboard" id="dashboardPanel" hidden>
 
     <aside class="admin-sidebar">
@@ -287,6 +302,7 @@
         <button type="button" data-view="create">Create Article</button>
         <button type="button" data-view="manage">Manage Content</button>
         <button type="button" data-view="reviews">Patient Reviews</button>
+        <button type="button" data-view="appointments">Appointments</button>
       </nav>
 
       <button type="button" id="logoutButton" class="logout-btn">
@@ -326,13 +342,18 @@
             <strong id="pendingReviews">0</strong>
           </div>
 
+          <div class="stat-card">
+            <span>Pending Appointments</span>
+            <strong id="pendingAppointments">0</strong>
+          </div>
+
         </div>
 
         <div class="admin-info">
           <h3>Welcome to Your Dashboard</h3>
           <p>
-            Manage your medical articles, website updates, case studies
-            and patient reviews from one place.
+            Manage your medical articles, website updates, case studies,
+            patient reviews and appointment requests from one place.
           </p>
           <p id="dashboardMessage" role="status"></p>
         </div>
@@ -485,6 +506,46 @@
           <p class="eyebrow">PATIENT FEEDBACK</p>
           <h2>Patient Reviews</h2>
           <div id="reviewsList" class="manage-list"></div>
+        </div>
+
+      </section>
+
+
+      <!-- APPOINTMENT MANAGEMENT -->
+      <section class="admin-view" id="appointmentsView" hidden>
+
+        <div class="editor-card">
+          <p class="eyebrow">PATIENT APPOINTMENTS</p>
+          <h2>Appointment Requests</h2>
+
+          <p class="admin-muted">
+            Review patient requests and approve, reject, reschedule or
+            mark appointments as completed. Patient details are private
+            and visible only inside this verified admin dashboard.
+          </p>
+
+          <div class="editor-actions">
+            <label for="appointmentStatusFilter">Filter by status</label>
+
+            <select id="appointmentStatusFilter">
+              <option value="all">All appointments</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rescheduled">Rescheduled</option>
+              <option value="rejected">Rejected</option>
+              <option value="completed">Completed</option>
+            </select>
+
+            <button type="button" id="refreshAppointmentsButton">
+              Refresh Appointments
+            </button>
+          </div>
+
+          <p id="appointmentsMessage" role="status"></p>
+
+          <div id="appointmentsList" class="manage-list">
+            Appointment requests will appear here.
+          </div>
         </div>
 
       </section>
