@@ -1,6 +1,6 @@
-
 /* =========================================================
    DR HINA PORTFOLIO — PUBLIC WEBSITE
+   Dynamic content + separate detail pages
    ========================================================= */
 
 (() => {
@@ -25,6 +25,7 @@
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
+  // Mobile navigation
   const menuToggle = $("#menuToggle");
   const mainNav = $("#mainNav");
 
@@ -52,6 +53,22 @@
     })[char]);
   }
 
+  function safeImageUrl(value) {
+    if (!value) return "";
+
+    try {
+      const url = new URL(value, window.location.origin);
+
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        return "";
+      }
+
+      return url.href;
+    } catch {
+      return "";
+    }
+  }
+
   function formatDate(value) {
     if (!value) return "";
 
@@ -66,56 +83,65 @@
     });
   }
 
-  function safeBody(body) {
-    const value = String(body || "");
-
-    if (window.DOMPurify) {
-      return window.DOMPurify.sanitize(
-        value.trim().startsWith("<")
-          ? value
-          : escapeHTML(value).replace(/\n/g, "<br>"),
-        { USE_PROFILES: { html: true } }
-      );
-    }
-
-    return escapeHTML(value).replace(/\n/g, "<br>");
-  }
-
-  function card(item, label) {
-    const image = item.image_url
-      ? `<img src="${escapeHTML(item.image_url)}"
-          alt="${escapeHTML(item.title)}" loading="lazy">`
-      : `<div class="content-placeholder">HM</div>`;
-
-    const slug = item.slug || String(item.title || "")
+  function createSlug(value = "") {
+    return String(value)
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
+  }
 
-    const articleUrl = `article.html?slug=${encodeURIComponent(slug)}`;
+  function getDetailUrl(item) {
+    const slug = item.slug || createSlug(item.title);
 
-    const isArticle = item.type === "blog";
+    const params = new URLSearchParams();
 
-    const readMore = isArticle
-      ? `<a class="read-article-link" href="${articleUrl}">Read Full Article →</a>`
-      : item.body
-        ? `<details>
-            <summary>Read more</summary>
-            <div class="detail-body">${safeBody(item.body)}</div>
-          </details>`
-        : "";
+    if (slug) params.set("slug", slug);
+    if (item.id) params.set("id", item.id);
+
+    return `article.html?${params.toString()}`;
+  }
+
+  function card(item, label) {
+    const imageUrl = safeImageUrl(item.image_url);
+
+    const image = imageUrl
+      ? `
+        <img
+          src="${escapeHTML(imageUrl)}"
+          alt="${escapeHTML(item.title)}"
+          loading="lazy"
+        >
+      `
+      : `<div class="content-placeholder">HM</div>`;
+
+    const detailUrl = getDetailUrl(item);
 
     return `
       <article class="content-card">
         ${image}
+
         <div class="content-card-body">
+
           <span class="content-meta">
-            ${escapeHTML(label)} · ${escapeHTML(formatDate(item.created_at))}
+            ${escapeHTML(label)}
+            ${item.created_at ? " · " + escapeHTML(formatDate(item.created_at)) : ""}
           </span>
+
           <h3>${escapeHTML(item.title)}</h3>
-          <p>${escapeHTML(item.excerpt || "").slice(0, 220)}</p>
-          ${readMore}
+
+          <p>
+            ${escapeHTML(item.excerpt || "").slice(0, 220)}
+          </p>
+
+          <a
+            class="read-article-link"
+            href="${escapeHTML(detailUrl)}"
+            aria-label="Read more about ${escapeHTML(item.title)}"
+          >
+            Read More →
+          </a>
+
         </div>
       </article>
     `;
@@ -123,6 +149,7 @@
 
   async function loadItems(type, target, label, emptyText) {
     const container = $(target);
+
     if (!container || !client) return;
 
     try {
@@ -138,17 +165,27 @@
 
       container.innerHTML = data && data.length
         ? data.map((item) => card(item, label)).join("")
-        : `<div class="empty-state">${escapeHTML(emptyText)}</div>`;
+        : `
+          <div class="empty-state">
+            ${escapeHTML(emptyText)}
+          </div>
+        `;
 
     } catch (error) {
       console.warn("Could not load " + type + ":", error);
-      container.innerHTML =
-        `<div class="empty-state">Content could not be loaded right now.</div>`;
+
+      container.innerHTML = `
+        <div class="empty-state">
+          Content could not be loaded right now.
+        </div>
+      `;
     }
   }
 
+  // Approved patient reviews only
   async function loadReviews() {
     const container = $("#reviewsList");
+
     if (!container || !client) return;
 
     try {
@@ -170,29 +207,47 @@
 
             return `
               <article class="review-card">
+
                 <div class="stars">
                   ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
                 </div>
+
                 <p>“${escapeHTML(review.message)}”</p>
-                <strong>${escapeHTML(review.display_name)}</strong>
-                <small>${escapeHTML(formatDate(review.created_at))}</small>
+
+                <strong>
+                  ${escapeHTML(review.display_name)}
+                </strong>
+
+                <small>
+                  ${escapeHTML(formatDate(review.created_at))}
+                </small>
+
               </article>
             `;
           }).join("")
-        : `<div class="empty-state">No public reviews yet.</div>`;
+        : `
+          <div class="empty-state">
+            No public reviews yet.
+          </div>
+        `;
 
     } catch (error) {
       console.warn("Could not load reviews:", error);
-      container.innerHTML =
-        `<div class="empty-state">Reviews could not be loaded right now.</div>`;
+
+      container.innerHTML = `
+        <div class="empty-state">
+          Reviews could not be loaded right now.
+        </div>
+      `;
     }
   }
 
+  // Load public website content
   if (client) {
     loadItems(
       "update",
       "#updatesList",
-      "UPDATE",
+      "PROFESSIONAL UPDATE",
       "Professional updates will appear here when published."
     );
 
@@ -218,10 +273,14 @@
     );
 
     loadReviews();
+
   } else {
-    console.info("Supabase is not configured. Live content is unavailable.");
+    console.info(
+      "Supabase is not configured. Live content is unavailable."
+    );
   }
 
+  // Patient review submission
   const reviewForm = $("#reviewForm");
 
   if (reviewForm) {
@@ -236,7 +295,9 @@
         return;
       }
 
-      const submitButton = reviewForm.querySelector('button[type="submit"]');
+      const submitButton =
+        reviewForm.querySelector('button[type="submit"]');
+
       submitButton.disabled = true;
       submitButton.textContent = "Submitting...";
 
@@ -257,7 +318,9 @@
           payload.rating < 1 ||
           payload.rating > 5
         ) {
-          throw new Error("Please check your name, rating and review.");
+          throw new Error(
+            "Please check your name, rating and review."
+          );
         }
 
         const { error } = await client
@@ -267,17 +330,21 @@
         if (error) throw error;
 
         reviewForm.reset();
+
         msg.textContent =
           "Thank you. Your review has been submitted for moderation.";
 
       } catch (error) {
         console.error(error);
+
         msg.textContent =
           "Review could not be submitted: " + error.message;
+
       } finally {
         submitButton.disabled = false;
         submitButton.textContent = "Submit review";
       }
     });
   }
+
 })();
