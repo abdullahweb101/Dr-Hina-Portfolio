@@ -2,7 +2,8 @@
 /* =========================================================
    DR HINA PORTFOLIO — PUBLIC WEBSITE
    Homepage dynamic content + patient reviews
-   Health & Education are displayed on separate page
+   Case studies use category > procedure > individual case
+   Health & Education remain on separate page
    ========================================================= */
 
 (() => {
@@ -10,9 +11,7 @@
 
   const $ = (selector) => document.querySelector(selector);
 
-  /* ---------------------------------------------------------
-     SUPABASE CONFIGURATION
-  --------------------------------------------------------- */
+  /* SUPABASE CONFIGURATION */
 
   const configReady =
     typeof window.SUPABASE_URL === "string" &&
@@ -35,9 +34,7 @@
     }
   }
 
-  /* ---------------------------------------------------------
-     FOOTER YEAR
-  --------------------------------------------------------- */
+  /* FOOTER YEAR */
 
   const year = $("#year");
 
@@ -45,9 +42,7 @@
     year.textContent = new Date().getFullYear();
   }
 
-  /* ---------------------------------------------------------
-     MOBILE NAVIGATION
-  --------------------------------------------------------- */
+  /* MOBILE NAVIGATION */
 
   const menuToggle = $("#menuToggle");
   const mainNav = $("#mainNav");
@@ -74,9 +69,7 @@
     });
   }
 
-  /* ---------------------------------------------------------
-     HTML ESCAPING
-  --------------------------------------------------------- */
+  /* HTML ESCAPING */
 
   function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, (char) => {
@@ -92,9 +85,7 @@
     });
   }
 
-  /* ---------------------------------------------------------
-     SAFE IMAGE URL
-  --------------------------------------------------------- */
+  /* SAFE IMAGE URL */
 
   function safeImageUrl(value) {
     if (!value) return "";
@@ -113,14 +104,12 @@
       }
 
       return url.href;
-    } catch (error) {
+    } catch {
       return "";
     }
   }
 
-  /* ---------------------------------------------------------
-     DATE FORMAT
-  --------------------------------------------------------- */
+  /* DATE FORMAT */
 
   function formatDate(value) {
     if (!value) return "";
@@ -138,9 +127,7 @@
     });
   }
 
-  /* ---------------------------------------------------------
-     SLUG GENERATOR
-  --------------------------------------------------------- */
+  /* SLUG GENERATOR */
 
   function createSlug(value = "") {
     return String(value)
@@ -150,9 +137,7 @@
       .replace(/^-|-$/g, "");
   }
 
-  /* ---------------------------------------------------------
-     ARTICLE DETAIL URL
-  --------------------------------------------------------- */
+  /* ARTICLE DETAIL URL */
 
   function getDetailUrl(item) {
     const slug =
@@ -171,9 +156,7 @@
     return `article.html?${params.toString()}`;
   }
 
-  /* ---------------------------------------------------------
-     CONTENT CARD
-  --------------------------------------------------------- */
+  /* CONTENT CARD */
 
   function card(item, label) {
     const imageUrl = safeImageUrl(item.image_url);
@@ -231,9 +214,7 @@
     `;
   }
 
-  /* ---------------------------------------------------------
-     LOAD PUBLISHED CONTENT
-  --------------------------------------------------------- */
+  /* LOAD PUBLISHED CONTENT */
 
   async function loadItems(
     type,
@@ -243,12 +224,7 @@
   ) {
     const container = $(target);
 
-    if (!container) {
-      console.info(
-        `Homepage container not found: ${target}`
-      );
-      return;
-    }
+    if (!container) return;
 
     if (!client) {
       container.innerHTML = `
@@ -260,10 +236,6 @@
     }
 
     try {
-      console.info(
-        `Loading published ${type} content...`
-      );
-
       const { data, error } = await client
         .from("content_items")
         .select(
@@ -276,15 +248,9 @@
         })
         .limit(12);
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       const items = data || [];
-
-      console.info(
-        `${type}: ${items.length} published records loaded.`
-      );
 
       if (items.length > 0) {
         container.innerHTML = items
@@ -312,11 +278,7 @@
     }
   }
 
-  /* ---------------------------------------------------------
-     PATIENT REVIEWS
-     Only approved reviews are displayed.
-     Initially show 3 reviews.
-  --------------------------------------------------------- */
+  /* PATIENT REVIEWS */
 
   async function loadReviews() {
     const container = $("#reviewsList");
@@ -349,9 +311,7 @@
           ascending: false
         });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       const reviews = data || [];
 
@@ -468,12 +428,7 @@
     }
   }
 
-  /* ---------------------------------------------------------
-     LOAD HOMEPAGE CONTENT
-     
-     Health and Education are intentionally excluded.
-     They are displayed on health-education.html.
-  --------------------------------------------------------- */
+  /* HOMEPAGE CONTENT */
 
   if (client) {
 
@@ -484,12 +439,11 @@
       "Professional updates will appear here when published."
     );
 
-    loadItems(
-      "case",
-      "#casesList",
-      "CASE STUDY",
-      "No case studies have been published yet."
-    );
+    /*
+      Individual case cards are intentionally
+      not loaded on the homepage anymore.
+      Case Studies now has its own hierarchy page.
+    */
 
     loadItems(
       "blog",
@@ -513,9 +467,7 @@
     );
   }
 
-  /* ---------------------------------------------------------
-     PATIENT REVIEW SUBMISSION
-  --------------------------------------------------------- */
+  /* PATIENT REVIEW SUBMISSION */
 
   const reviewForm = $("#reviewForm");
 
@@ -539,12 +491,7 @@
           'button[type="submit"]'
         );
 
-        if (!submitButton) {
-          console.error(
-            "Review form submit button not found."
-          );
-          return;
-        }
+        if (!submitButton) return;
 
         submitButton.disabled = true;
         submitButton.textContent = "Submitting...";
@@ -584,9 +531,7 @@
             .from("patient_reviews")
             .insert(payload);
 
-          if (error) {
-            throw error;
-          }
+          if (error) throw error;
 
           reviewForm.reset();
 
