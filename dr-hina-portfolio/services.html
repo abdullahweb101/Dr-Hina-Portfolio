@@ -1,0 +1,332 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Surgical Services | Dr. Hina Murtaza</title>
+  <meta name="description" content="Explore general and laparoscopic surgical services offered by Dr. Hina Murtaza in Rawalpindi, Pakistan.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://YOUR-DOMAIN/services.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Surgical Services | Dr. Hina Murtaza">
+  <meta property="og:description" content="Explore surgical services and patient information from Dr. Hina Murtaza.">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .services-page {
+      min-height: 70vh;
+      padding: 70px 20px 90px;
+      background: var(--soft, #f5f8fa);
+    }
+
+    .services-container {
+      width: min(1120px, 100%);
+      margin: auto;
+    }
+
+    .services-heading {
+      max-width: 760px;
+      margin: 0 auto 42px;
+      text-align: center;
+    }
+
+    .services-eyebrow {
+      display: inline-block;
+      color: var(--teal, #3d9b98);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .services-heading h1 {
+      color: var(--navy, #10243a);
+      font-size: clamp(30px, 5vw, 46px);
+      line-height: 1.2;
+      margin: 0 0 16px;
+    }
+
+    .services-heading p {
+      color: var(--muted, #718096);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .service-card {
+      background: var(--paper, #fff);
+      border: 1px solid var(--line, #e2e9ee);
+      border-radius: 15px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 35px rgba(16, 36, 58, .10);
+    }
+
+    .service-card-image {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      background: var(--mint, #eaf5f3);
+    }
+
+    .service-card-body {
+      padding: 23px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .service-card-body h2 {
+      color: var(--navy, #10243a);
+      font-size: 21px;
+      line-height: 1.4;
+      margin: 0 0 12px;
+    }
+
+    .service-card-body p {
+      color: var(--muted, #718096);
+      line-height: 1.75;
+      margin: 0 0 20px;
+      flex: 1;
+    }
+
+    .service-read-link {
+      color: var(--teal, #3d9b98);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .service-read-link:hover {
+      text-decoration: underline;
+    }
+
+    .services-message {
+      text-align: center;
+      padding: 35px 20px;
+      color: var(--muted, #718096);
+      background: var(--paper, #fff);
+      border-radius: 12px;
+      border: 1px solid var(--line, #e2e9ee);
+      line-height: 1.7;
+    }
+
+    .services-cta {
+      margin-top: 55px;
+      padding: 35px;
+      text-align: center;
+      background: var(--navy, #10243a);
+      color: white;
+      border-radius: 16px;
+    }
+
+    .services-cta h2 {
+      margin: 0 0 12px;
+      font-size: 25px;
+    }
+
+    .services-cta p {
+      color: #d8e5ed;
+      line-height: 1.7;
+    }
+
+    .services-cta a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 13px 24px;
+      border-radius: 7px;
+      background: var(--teal, #3d9b98);
+      color: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media(max-width: 850px) {
+      .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media(max-width: 560px) {
+      .services-page {
+        padding: 48px 16px 65px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .service-card-image {
+        height: 190px;
+      }
+
+      .services-cta {
+        padding: 26px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="services-page">
+    <div class="services-container">
+
+      <header class="services-heading">
+        <span class="services-eyebrow">Surgical Care</span>
+        <h1>Surgical Services</h1>
+        <p>
+          Explore the surgical services and patient information provided
+          by Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon
+          in Rawalpindi, Pakistan.
+        </p>
+      </header>
+
+      <section aria-label="Available surgical services">
+        <div id="servicesGrid" class="services-grid">
+          <div class="services-message">
+            Loading surgical services...
+          </div>
+        </div>
+      </section>
+
+      <section class="services-cta">
+        <h2>Need a Consultation?</h2>
+        <p>
+          For an individual assessment and guidance about your condition,
+          you can submit an appointment request.
+        </p>
+        <a href="appointment.html">Request an Appointment</a>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="config.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const grid = document.getElementById("servicesGrid");
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function safeImageUrl(value) {
+        try {
+          const url = new URL(value);
+          return ["https:", "http:"].includes(url.protocol)
+            ? url.href
+            : "";
+        } catch {
+          return "";
+        }
+      }
+
+      async function loadServices() {
+        try {
+          if (
+            !window.SUPABASE_URL ||
+            !window.SUPABASE_ANON_KEY ||
+            !window.supabase
+          ) {
+            throw new Error("Website database configuration is unavailable.");
+          }
+
+          const db = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_ANON_KEY
+          );
+
+          const { data, error } = await db
+            .from("content_items")
+            .select("id,title,excerpt,slug,image_url,created_at")
+            .eq("type", "service")
+            .eq("is_published", true)
+            .order("created_at", { ascending: false });
+
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            grid.innerHTML = `
+              <div class="services-message" style="grid-column:1/-1">
+                <strong>No services have been published yet.</strong>
+                <p>Please check back soon for detailed service information.</p>
+              </div>
+            `;
+            return;
+          }
+
+          grid.innerHTML = data.map(item => {
+            const image = safeImageUrl(item.image_url);
+
+            return `
+              <article class="service-card">
+                ${
+                  image
+                    ? `<img class="service-card-image"
+                         src="${escapeHTML(image)}"
+                         alt="${escapeHTML(item.title)}"
+                         loading="lazy">`
+                    : ""
+                }
+
+                <div class="service-card-body">
+                  <h2>${escapeHTML(item.title)}</h2>
+
+                  <p>
+                    ${escapeHTML(item.excerpt || "Read more about this surgical service and related patient information.")}
+                  </p>
+
+                  <a class="service-read-link"
+                     href="service.html?slug=${encodeURIComponent(item.slug || "")}">
+                    View Service Details →
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join("");
+
+        } catch (error) {
+          console.error("Services loading error:", error);
+
+          grid.innerHTML = `
+            <div class="services-message" style="grid-column:1/-1">
+              Services could not be loaded at this time.
+              Please try again later.
+            </div>
+          `;
+        }
+      }
+
+      loadServices();
+    })();
+  </script>
+
+</body>
+</html>
