@@ -1,8 +1,8 @@
 
 /* =========================================================
-   DR HINA PORTFOLIO — SECURE ADMIN DASHBOARD
-   Login -> Supabase Authentication -> Admin Verification
-   Appointment Management + Content + Patient Reviews
+   DR HINA PORTFOLIO — COMPLETE ADMIN DASHBOARD
+   Authentication + Content + Reviews + Appointments
+   Patient Inquiries + Clinic Settings + Calendar
    ========================================================= */
 
 (() => {
@@ -15,8 +15,32 @@
   let quill = null;
   let currentImageUrl = "";
   let busy = false;
+  let calendarAppointments = [];
+  let selectedCalendarDate = new Date();
 
   const BUCKET = "portfolio-media";
+
+  const VIEW_NAMES = [
+    "overview",
+    "create",
+    "manage",
+    "reviews",
+    "appointments",
+    "inquiries",
+    "calendar",
+    "settings"
+  ];
+
+  const INQUIRY_STATUSES = [
+    ["new", "New"],
+    ["in_progress", "In Progress"],
+    ["resolved", "Resolved"],
+    ["closed", "Closed"]
+  ];
+
+  /* =========================================================
+     GENERAL HELPERS
+     ========================================================= */
 
   function message(element, text, type = "") {
     if (!element) return;
@@ -58,7 +82,6 @@
     if (!value) return "";
 
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return "";
 
     return date.toLocaleDateString("en-GB", {
@@ -97,6 +120,32 @@
       }
     }
   }
+
+  function localISODate(date) {
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  function localDateLabel(value) {
+    if (!value) return "Not provided";
+
+    const date = new Date(value + "T00:00:00");
+
+    if (Number.isNaN(date.getTime())) return "Not provided";
+
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  /* =========================================================
+     SUPABASE + EDITOR INITIALIZATION
+     ========================================================= */
 
   function initSupabase() {
     if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
@@ -143,6 +192,13 @@
   }
 
   async function verifyAdmin() {
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("Please log in again.");
+    }
+
     const { data, error } = await db.rpc("is_portfolio_admin");
 
     if (error) {
@@ -155,8 +211,13 @@
       );
     }
 
+    currentUser = userData.user;
     return true;
   }
+
+  /* =========================================================
+     LOGIN + LOGOUT
+     ========================================================= */
 
   async function login(event) {
     event.preventDefault();
@@ -226,7 +287,6 @@
 
     try {
       const { error } = await db.auth.signOut();
-
       if (error) throw error;
 
       currentUser = null;
@@ -244,16 +304,12 @@
     }
   }
 
-  function switchView(viewName) {
-    const allowed = [
-      "overview",
-      "create",
-      "manage",
-      "reviews",
-      "appointments"
-    ];
+  /* =========================================================
+     DASHBOARD NAVIGATION
+     ========================================================= */
 
-    if (!allowed.includes(viewName)) return;
+  function switchView(viewName) {
+    if (!VIEW_NAMES.includes(viewName)) return;
     if (!currentUser) return;
 
     document.querySelectorAll(".admin-view").forEach((view) => {
@@ -261,7 +317,6 @@
     });
 
     const target = $(viewName + "View");
-
     if (target) target.hidden = false;
 
     document.querySelectorAll(".admin-nav [data-view]").forEach((button) => {
@@ -275,7 +330,14 @@
     if (viewName === "manage") loadManage();
     if (viewName === "reviews") loadReviews();
     if (viewName === "appointments") loadAppointments();
+    if (viewName === "inquiries") loadInquiries();
+    if (viewName === "calendar") loadCalendar();
+    if (viewName === "settings") loadClinicSettings();
   }
+
+  /* =========================================================
+     DASHBOARD STATISTICS
+     ========================================================= */
 
   async function refreshStats() {
     if (!currentUser) return;
@@ -284,20 +346,24 @@
       const [
         contentResult,
         reviewResult,
-        appointmentResult
+        appointmentResult,
+        inquiryResult
       ] = await Promise.all([
         db.from("content_items").select("id,is_published"),
         db.from("patient_reviews").select("id,is_approved"),
-        db.from("appointments").select("id,status")
+        db.from("appointments").select("id,status"),
+        db.from("patient_inquiries").select("id,status")
       ]);
 
       if (contentResult.error) throw contentResult.error;
       if (reviewResult.error) throw reviewResult.error;
       if (appointmentResult.error) throw appointmentResult.error;
+      if (inquiryResult.error) throw inquiryResult.error;
 
       const content = contentResult.data || [];
       const reviews = reviewResult.data || [];
       const appointments = appointmentResult.data || [];
+      const inquiries = inquiryResult.data || [];
 
       $("totalContent").textContent = content.length;
 
@@ -306,14 +372,16 @@
       ).length;
 
       $("pendingReviews").textContent = reviews.filter(
-        review => review.is_approved === false
+        item => item.is_approved === false
       ).length;
 
-      if ($("pendingAppointments")) {
-        $("pendingAppointments").textContent = appointments.filter(
-          appointment => appointment.status === "pending"
-        ).length;
-      }
+      $("pendingAppointments").textContent = appointments.filter(
+        item => item.status === "pending"
+      ).length;
+
+      $("newInquiries").textContent = inquiries.filter(
+        item => item.status === "new"
+      ).length;
 
       message(
         $("dashboardMessage"),
@@ -329,6 +397,10 @@
       );
     }
   }
+
+  /* =========================================================
+     CONTENT MANAGEMENT
+     ========================================================= */
 
   async function loadManage() {
     if (!currentUser) return;
@@ -386,6 +458,222 @@
     }
   }
 
+  function clearForm() {
+    if ($("contentForm")) $("contentForm").reset();
+
+    if (quill) quill.setContents([]);
+
+    $("editingId").value = "";
+    $("editorHeading").textContent = "Create New Article";
+    $("saveContentButton").textContent = "Save Content";
+    $("currentImage").innerHTML = "";
+    $("previewPanel").hidden = true;
+    $("previewContent").innerHTML = "";
+
+    $("contentSlug").dataset.edited = "";
+    currentImageUrl = "";
+
+    message($("contentMessage"), "");
+  }
+
+  async function uploadImage(file) {
+    if (!file) return currentImageUrl;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowed.includes(file.type)) {
+      throw new Error("Please select a JPG, PNG or WebP image.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Image size must be 5 MB or less.");
+    }
+
+    const safeName = file.name
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "-");
+
+    const path = `${currentUser.id}/${Date.now()}-${safeName}`;
+
+    const { error } = await db.storage
+      .from(BUCKET)
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (error) throw error;
+
+    const { data } = db.storage
+      .from(BUCKET)
+      .getPublicUrl(path);
+
+    if (!data || !data.publicUrl) {
+      throw new Error("Image URL could not be generated.");
+    }
+
+    return data.publicUrl;
+  }
+
+  async function saveContent(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+      message($("contentMessage"), "Please log in first.", "admin-error");
+      return;
+    }
+
+    const button = $("saveContentButton");
+    setBusy(button, true, "Saving...");
+    message($("contentMessage"), "");
+
+    try {
+      const title = $("contentTitle").value.trim();
+
+      if (!title) throw new Error("Please enter an article title.");
+
+      const body = quill ? quill.root.innerHTML : "";
+      const plainBody = quill ? quill.getText().trim() : "";
+
+      if (!plainBody) {
+        throw new Error("Please write the article content.");
+      }
+
+      const slug = slugify($("contentSlug").value || title);
+
+      if (!slug) throw new Error("Please enter a valid article URL slug.");
+
+      const file = $("contentImage").files[0];
+      const imageUrl = await uploadImage(file);
+
+      const record = {
+        type: $("contentType").value,
+        title,
+        excerpt: $("contentExcerpt").value.trim(),
+        body,
+        image_url: imageUrl || null,
+        is_published: $("publishNow").checked,
+        author_id: currentUser.id,
+        seo_title: $("seoTitle").value.trim() || title,
+        seo_description:
+          $("seoDescription").value.trim() ||
+          $("contentExcerpt").value.trim(),
+        slug,
+        updated_at: new Date().toISOString()
+      };
+
+      const editingId = $("editingId").value;
+      let result;
+
+      if (editingId) {
+        const { author_id, ...updateRecord } = record;
+
+        result = await db
+          .from("content_items")
+          .update(updateRecord)
+          .eq("id", editingId)
+          .select()
+          .single();
+      } else {
+        result = await db
+          .from("content_items")
+          .insert(record)
+          .select()
+          .single();
+      }
+
+      if (result.error) throw result.error;
+
+      message(
+        $("contentMessage"),
+        editingId
+          ? "Content updated successfully."
+          : "Content saved successfully.",
+        "admin-success"
+      );
+
+      clearForm();
+      switchView("manage");
+
+    } catch (error) {
+      message(
+        $("contentMessage"),
+        "Could not save content: " + error.message,
+        "admin-error"
+      );
+    } finally {
+      setBusy(button, false);
+    }
+  }
+
+  async function editContent(id) {
+    if (!currentUser) return;
+
+    try {
+      const { data, error } = await db
+        .from("content_items")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+
+      $("editingId").value = data.id;
+      $("contentType").value = data.type || "blog";
+      $("contentTitle").value = data.title || "";
+      $("contentExcerpt").value = data.excerpt || "";
+      $("seoTitle").value = data.seo_title || "";
+      $("seoDescription").value = data.seo_description || "";
+      $("contentSlug").value = data.slug || "";
+      $("contentSlug").dataset.edited = "true";
+      $("publishNow").checked = data.is_published === true;
+
+      currentImageUrl = data.image_url || "";
+
+      $("currentImage").innerHTML = currentImageUrl
+        ? `<img src="${escapeHTML(currentImageUrl)}"
+             alt="Current featured image">`
+        : "";
+
+      if (quill) {
+        quill.root.innerHTML = cleanHTML(data.body || "");
+      }
+
+      $("editorHeading").textContent = "Edit Article";
+      $("saveContentButton").textContent = "Update Content";
+
+      switchView("create");
+
+    } catch (error) {
+      alert("Could not open content for editing: " + error.message);
+    }
+  }
+
+  async function deleteContent(id) {
+    if (!currentUser) return;
+    if (!confirm("Are you sure you want to delete this content?")) return;
+
+    try {
+      const { error } = await db
+        .from("content_items")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      await loadManage();
+      await refreshStats();
+
+    } catch (error) {
+      alert("Could not delete content: " + error.message);
+    }
+  }
+
+  /* =========================================================
+     PATIENT REVIEWS
+     ========================================================= */
+
   async function loadReviews() {
     if (!currentUser) return;
 
@@ -411,7 +699,6 @@
         return `
           <article class="admin-content-item">
             <h3>${escapeHTML(review.display_name || "Patient")}</h3>
-
             <p>${escapeHTML(review.message || "")}</p>
 
             <small class="admin-muted">
@@ -441,6 +728,46 @@
     }
   }
 
+  async function approveReview(id) {
+    if (!currentUser) return;
+    if (!confirm("Approve this patient review?")) return;
+
+    try {
+      const { error } = await db
+        .from("patient_reviews")
+        .update({ is_approved: true })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      await loadReviews();
+      await refreshStats();
+
+    } catch (error) {
+      alert("Could not approve review: " + error.message);
+    }
+  }
+
+  async function deleteReview(id) {
+    if (!currentUser) return;
+    if (!confirm("Are you sure you want to delete this review?")) return;
+
+    try {
+      const { error } = await db
+        .from("patient_reviews")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      await loadReviews();
+      await refreshStats();
+
+    } catch (error) {
+      alert("Could not delete review: " + error.message);
+    }
+  }
+
   /* =========================================================
      APPOINTMENT MANAGEMENT
      ========================================================= */
@@ -461,8 +788,6 @@
     if (!currentUser) return;
 
     const container = $("appointmentsList");
-    if (!container) return;
-
     container.textContent = "Loading appointment requests...";
     message($("appointmentsMessage"), "");
 
@@ -487,7 +812,7 @@
 
       if (error) throw error;
 
-      const filter = $("appointmentStatusFilter")?.value || "all";
+      const filter = $("appointmentStatusFilter").value;
 
       const appointments = (data || []).filter((item) =>
         filter === "all" ? true : item.status === filter
@@ -503,9 +828,7 @@
       container.innerHTML = appointments.map((item) => {
         const date = escapeHTML(item.preferred_date || "Not provided");
         const time = escapeHTML(item.preferred_time || "Not provided");
-        const status = escapeHTML(
-          appointmentStatusLabel(item.status)
-        );
+        const status = escapeHTML(appointmentStatusLabel(item.status));
 
         const note = item.admin_note
           ? `<p><strong>Admin note:</strong> ${escapeHTML(item.admin_note)}</p>`
@@ -561,7 +884,7 @@
         }
 
         return `
-          <article class="admin-content-item">
+          <article class="admin-content-item appointment-card">
             <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
               <h3>${escapeHTML(item.patient_name || "Patient")}</h3>
               <strong>${status}</strong>
@@ -617,8 +940,7 @@
 
     const action = prompts[status];
 
-    if (!action) return;
-    if (!confirm(action.confirm)) return;
+    if (!action || !confirm(action.confirm)) return;
 
     try {
       const { error } = await db
@@ -710,277 +1032,446 @@
   }
 
   /* =========================================================
-     IMAGE UPLOAD
+     PATIENT INQUIRIES
      ========================================================= */
 
-  async function uploadImage(file) {
-    if (!file) return currentImageUrl;
-
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-
-    if (!allowed.includes(file.type)) {
-      throw new Error("Please select a JPG, PNG or WebP image.");
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error("Image size must be 5 MB or less.");
-    }
-
-    const safeName = file.name
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]/g, "-");
-
-    const path = `${currentUser.id}/${Date.now()}-${safeName}`;
-
-    const { error } = await db.storage
-      .from(BUCKET)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type
-      });
-
-    if (error) throw error;
-
-    const { data } = db.storage
-      .from(BUCKET)
-      .getPublicUrl(path);
-
-    if (!data || !data.publicUrl) {
-      throw new Error("Image URL could not be generated.");
-    }
-
-    return data.publicUrl;
-  }
-
-  /* =========================================================
-     CONTENT EDITOR
-     ========================================================= */
-
-  function clearForm() {
-    if ($("contentForm")) $("contentForm").reset();
-
-    if (quill) quill.setContents([]);
-
-    $("editingId").value = "";
-    $("editorHeading").textContent = "Create New Article";
-    $("saveContentButton").textContent = "Save Content";
-    $("currentImage").innerHTML = "";
-    $("previewPanel").hidden = true;
-    $("previewContent").innerHTML = "";
-
-    $("contentSlug").dataset.edited = "";
-
-    currentImageUrl = "";
-
-    message($("contentMessage"), "");
-  }
-
-  async function saveContent(event) {
-    event.preventDefault();
-
-    if (!currentUser) {
-      message(
-        $("contentMessage"),
-        "Please log in first.",
-        "admin-error"
-      );
-      return;
-    }
-
-    const saveButton = $("saveContentButton");
-
-    setBusy(saveButton, true, "Saving...");
-    message($("contentMessage"), "");
-
-    try {
-      const title = $("contentTitle").value.trim();
-
-      if (!title) {
-        throw new Error("Please enter an article title.");
-      }
-
-      const body = quill ? quill.root.innerHTML : "";
-      const plainBody = quill ? quill.getText().trim() : "";
-
-      if (!plainBody) {
-        throw new Error("Please write the article content.");
-      }
-
-      const slug = slugify($("contentSlug").value || title);
-
-      if (!slug) {
-        throw new Error("Please enter a valid article URL slug.");
-      }
-
-      const file = $("contentImage").files[0];
-      const imageUrl = await uploadImage(file);
-
-      const record = {
-        type: $("contentType").value,
-        title,
-        excerpt: $("contentExcerpt").value.trim(),
-        body,
-        image_url: imageUrl || null,
-        is_published: $("publishNow").checked,
-        author_id: currentUser.id,
-        seo_title: $("seoTitle").value.trim() || title,
-        seo_description:
-          $("seoDescription").value.trim() ||
-          $("contentExcerpt").value.trim(),
-        slug,
-        updated_at: new Date().toISOString()
-      };
-
-      const editingId = $("editingId").value;
-
-      let result;
-
-      if (editingId) {
-        const { author_id, ...updateRecord } = record;
-
-        result = await db
-          .from("content_items")
-          .update(updateRecord)
-          .eq("id", editingId)
-          .select()
-          .single();
-      } else {
-        result = await db
-          .from("content_items")
-          .insert(record)
-          .select()
-          .single();
-      }
-
-      if (result.error) throw result.error;
-
-      message(
-        $("contentMessage"),
-        editingId
-          ? "Content updated successfully."
-          : "Content saved successfully.",
-        "admin-success"
-      );
-
-      clearForm();
-      switchView("manage");
-
-    } catch (error) {
-      message(
-        $("contentMessage"),
-        "Could not save content: " + error.message,
-        "admin-error"
-      );
-    } finally {
-      setBusy(saveButton, false);
-    }
-  }
-
-  async function editContent(id) {
+  async function loadInquiries() {
     if (!currentUser) return;
+
+    const container = $("inquiriesList");
+    container.textContent = "Loading enquiries...";
+    message($("inquiriesMessage"), "");
 
     try {
       const { data, error } = await db
-        .from("content_items")
+        .from("patient_inquiries")
         .select("*")
-        .eq("id", id)
-        .single();
+        .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      $("editingId").value = data.id;
-      $("contentType").value = data.type || "blog";
-      $("contentTitle").value = data.title || "";
-      $("contentExcerpt").value = data.excerpt || "";
-      $("seoTitle").value = data.seo_title || "";
-      $("seoDescription").value = data.seo_description || "";
-      $("contentSlug").value = data.slug || "";
-      $("contentSlug").dataset.edited = "true";
-      $("publishNow").checked = data.is_published === true;
+      const filter = $("inquiryStatusFilter").value;
 
-      currentImageUrl = data.image_url || "";
+      const inquiries = (data || []).filter((item) =>
+        filter === "all" || item.status === filter
+      );
 
-      $("currentImage").innerHTML = currentImageUrl
-        ? `<img src="${escapeHTML(currentImageUrl)}"
-             alt="Current featured image">`
-        : "";
-
-      if (quill) {
-        quill.root.innerHTML = cleanHTML(data.body || "");
+      if (!inquiries.length) {
+        container.textContent = "No enquiries found.";
+        return;
       }
 
-      $("editorHeading").textContent = "Edit Article";
-      $("saveContentButton").textContent = "Update Content";
+      container.innerHTML = inquiries.map((item) => {
+        const options = INQUIRY_STATUSES.map(([value, label]) => `
+          <option value="${value}"
+            ${item.status === value ? "selected" : ""}>
+            ${label}
+          </option>
+        `).join("");
 
-      switchView("create");
+        return `
+          <article class="inquiry-admin-card"
+            data-inquiry-card="${escapeHTML(item.id)}">
+
+            <h3>${escapeHTML(item.patient_name)}</h3>
+
+            <div class="inquiry-admin-meta">
+              <div><strong>Phone:</strong> ${escapeHTML(item.phone)}</div>
+              <div><strong>Email:</strong> ${escapeHTML(item.email || "Not provided")}</div>
+              <div><strong>Subject:</strong> ${escapeHTML(item.subject || "General enquiry")}</div>
+              <div><strong>Received:</strong> ${escapeHTML(formatDate(item.created_at))}</div>
+            </div>
+
+            <p><strong>Patient message:</strong></p>
+            <p>${escapeHTML(item.message)}</p>
+
+            <label for="inquiryStatus-${escapeHTML(item.id)}">
+              Enquiry Status
+            </label>
+
+            <select id="inquiryStatus-${escapeHTML(item.id)}"
+              data-inquiry-status>
+              ${options}
+            </select>
+
+            <label for="inquiryNote-${escapeHTML(item.id)}">
+              Private Admin Note
+            </label>
+
+            <textarea id="inquiryNote-${escapeHTML(item.id)}"
+              data-inquiry-note
+              maxlength="2000"
+              placeholder="Internal note (not visible to patient)">${escapeHTML(item.admin_note || "")}</textarea>
+
+            <div class="inquiry-admin-actions">
+              <button type="button"
+                class="admin-approve"
+                data-save-inquiry="${escapeHTML(item.id)}">
+                Save Changes
+              </button>
+
+              <button type="button"
+                class="admin-delete"
+                data-delete-inquiry="${escapeHTML(item.id)}">
+                Delete
+              </button>
+            </div>
+
+            <p class="admin-muted" data-inquiry-feedback></p>
+          </article>
+        `;
+      }).join("");
 
     } catch (error) {
-      alert("Could not open content for editing: " + error.message);
+      container.textContent = "Could not load enquiries: " + error.message;
+
+      message(
+        $("inquiriesMessage"),
+        "Could not access patient enquiries. Check admin table permissions.",
+        "admin-error"
+      );
     }
   }
 
-  async function deleteContent(id) {
+  async function saveInquiry(id, card) {
     if (!currentUser) return;
 
-    if (!confirm("Are you sure you want to delete this content?")) return;
+    const status = card.querySelector("[data-inquiry-status]").value;
+    const note = card.querySelector("[data-inquiry-note]").value.trim();
+    const feedback = card.querySelector("[data-inquiry-feedback]");
+    const button = card.querySelector("[data-save-inquiry]");
+
+    setBusy(button, true, "Saving...");
 
     try {
       const { error } = await db
-        .from("content_items")
+        .from("patient_inquiries")
+        .update({
+          status,
+          admin_note: note,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      feedback.textContent = "Changes saved successfully.";
+      feedback.className = "admin-success";
+
+      await refreshStats();
+
+    } catch (error) {
+      feedback.textContent = "Save failed: " + error.message;
+      feedback.className = "admin-error";
+    } finally {
+      setBusy(button, false);
+    }
+  }
+
+  async function deleteInquiry(id) {
+    if (!currentUser) return;
+
+    if (!confirm("Permanently delete this enquiry?")) return;
+
+    try {
+      const { error } = await db
+        .from("patient_inquiries")
         .delete()
         .eq("id", id);
 
       if (error) throw error;
 
-      await loadManage();
+      await loadInquiries();
       await refreshStats();
 
     } catch (error) {
-      alert("Could not delete content: " + error.message);
+      message(
+        $("inquiriesMessage"),
+        "Could not delete enquiry: " + error.message,
+        "admin-error"
+      );
     }
   }
 
-  async function approveReview(id) {
+  /* =========================================================
+     CLINIC SETTINGS
+     ========================================================= */
+
+  async function loadClinicSettings() {
     if (!currentUser) return;
 
-    if (!confirm("Approve this patient review?")) return;
+    message($("clinicSettingsMessage"), "Loading clinic settings...");
 
     try {
-      const { error } = await db
-        .from("patient_reviews")
-        .update({ is_approved: true })
-        .eq("id", id);
+      const { data, error } = await db
+        .from("clinic_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
 
       if (error) throw error;
 
-      await loadReviews();
-      await refreshStats();
+      const settings = data || {};
+
+      $("settingClinicName").value =
+        settings.clinic_name || "Dr Hina Murtaza Clinic";
+
+      $("settingHospitalName").value =
+        settings.hospital_name || "";
+
+      $("settingAddress").value =
+        settings.address || "";
+
+      $("settingPhone").value =
+        settings.phone || "+92 332 8752807";
+
+      $("settingWhatsapp").value =
+        settings.whatsapp || "+923328752807";
+
+      $("settingEmail").value =
+        settings.email || "dr-hinajanjua@gmail.com";
+
+      $("settingHours").value =
+        settings.opening_hours || "";
+
+      $("settingMapsUrl").value =
+        settings.maps_url || "";
+
+      $("settingLocationEnabled").checked =
+        settings.location_enabled === true;
+
+      $("settingIsPublic").checked =
+        settings.is_public !== false;
+
+      message(
+        $("clinicSettingsMessage"),
+        "Clinic settings loaded.",
+        "admin-success"
+      );
 
     } catch (error) {
-      alert("Could not approve review: " + error.message);
+      message(
+        $("clinicSettingsMessage"),
+        "Could not load clinic settings: " + error.message,
+        "admin-error"
+      );
     }
   }
 
-  async function deleteReview(id) {
+  async function saveClinicSettings(event) {
+    event.preventDefault();
+
     if (!currentUser) return;
 
-    if (!confirm("Are you sure you want to delete this review?")) return;
+    const button = $("saveClinicSettingsButton");
+    setBusy(button, true, "Saving...");
 
     try {
+      const mapsUrl = $("settingMapsUrl").value.trim();
+
+      if (mapsUrl) {
+        let parsed;
+
+        try {
+          parsed = new URL(mapsUrl);
+        } catch {
+          throw new Error("Please enter a valid Google Maps URL.");
+        }
+
+        if (!["https:", "http:"].includes(parsed.protocol)) {
+          throw new Error("Please enter a valid HTTP or HTTPS URL.");
+        }
+      }
+
+      const record = {
+        id: 1,
+        clinic_name: $("settingClinicName").value.trim(),
+        hospital_name: $("settingHospitalName").value.trim(),
+        address: $("settingAddress").value.trim(),
+        phone: $("settingPhone").value.trim(),
+        whatsapp: $("settingWhatsapp").value.trim(),
+        email: $("settingEmail").value.trim(),
+        opening_hours: $("settingHours").value.trim(),
+        maps_url: mapsUrl,
+        location_enabled: $("settingLocationEnabled").checked,
+        is_public: $("settingIsPublic").checked,
+        updated_at: new Date().toISOString()
+      };
+
+      if (!record.clinic_name) {
+        throw new Error("Clinic name is required.");
+      }
+
       const { error } = await db
-        .from("patient_reviews")
-        .delete()
-        .eq("id", id);
+        .from("clinic_settings")
+        .upsert(record, { onConflict: "id" });
 
       if (error) throw error;
 
-      await loadReviews();
-      await refreshStats();
+      message(
+        $("clinicSettingsMessage"),
+        "Clinic settings saved successfully.",
+        "admin-success"
+      );
 
     } catch (error) {
-      alert("Could not delete review: " + error.message);
+      message(
+        $("clinicSettingsMessage"),
+        "Could not save clinic settings: " + error.message,
+        "admin-error"
+      );
+    } finally {
+      setBusy(button, false);
     }
+  }
+
+  /* =========================================================
+     APPOINTMENT CALENDAR
+     ========================================================= */
+
+  async function loadCalendar() {
+    if (!currentUser) return;
+
+    message($("calendarMessage"), "Loading appointments...");
+
+    try {
+      const { data, error } = await db
+        .from("appointments")
+        .select(`
+          id,
+          patient_name,
+          phone,
+          email,
+          preferred_date,
+          preferred_time,
+          appointment_type,
+          status,
+          message
+        `)
+        .order("preferred_date", { ascending: true });
+
+      if (error) throw error;
+
+      calendarAppointments = data || [];
+      renderCalendar();
+
+      message(
+        $("calendarMessage"),
+        "Calendar updated.",
+        "admin-success"
+      );
+
+    } catch (error) {
+      $("calendarGrid").innerHTML = "";
+      $("calendarAppointmentsList").textContent =
+        "Could not load appointments: " + error.message;
+
+      message(
+        $("calendarMessage"),
+        "Calendar error: " + error.message,
+        "admin-error"
+      );
+    }
+  }
+
+  function renderCalendar() {
+    const year = selectedCalendarDate.getFullYear();
+    const month = selectedCalendarDate.getMonth();
+
+    $("calendarMonthTitle").textContent =
+      selectedCalendarDate.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const previousMonthDays = new Date(year, month, 0).getDate();
+
+    const headings = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    let html = headings.map((day) => `
+      <div class="calendar-day-name">${day}</div>
+    `).join("");
+
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+    const today = localISODate(new Date());
+    const selected = localISODate(selectedCalendarDate);
+
+    for (let cell = 0; cell < totalCells; cell++) {
+      let date;
+      let muted = false;
+
+      if (cell < firstDay) {
+        date = new Date(
+          year,
+          month - 1,
+          previousMonthDays - firstDay + cell + 1
+        );
+        muted = true;
+      } else if (cell >= firstDay + daysInMonth) {
+        date = new Date(
+          year,
+          month + 1,
+          cell - firstDay - daysInMonth + 1
+        );
+        muted = true;
+      } else {
+        date = new Date(year, month, cell - firstDay + 1);
+      }
+
+      const iso = localISODate(date);
+
+      const count = calendarAppointments.filter(
+        (item) => item.preferred_date === iso
+      ).length;
+
+      html += `
+        <button type="button"
+          class="calendar-date
+            ${muted ? "muted" : ""}
+            ${iso === today ? "today" : ""}
+            ${iso === selected ? "selected" : ""}"
+          data-calendar-date="${iso}">
+
+          <strong>${date.getDate()}</strong>
+
+          ${count
+            ? `<span class="calendar-count">${count} appointment${count === 1 ? "" : "s"}</span>`
+            : ""}
+        </button>
+      `;
+    }
+
+    $("calendarGrid").innerHTML = html;
+    renderSelectedDate();
+  }
+
+  function renderSelectedDate() {
+    const iso = localISODate(selectedCalendarDate);
+
+    $("calendarSelectedTitle").textContent =
+      "Appointments for " + localDateLabel(iso);
+
+    const items = calendarAppointments.filter(
+      (item) => item.preferred_date === iso
+    );
+
+    if (!items.length) {
+      $("calendarAppointmentsList").textContent =
+        "No appointments scheduled for this date.";
+      return;
+    }
+
+    $("calendarAppointmentsList").innerHTML = items.map((item) => `
+      <article class="calendar-appointment">
+        <h3>${escapeHTML(item.patient_name)}</h3>
+        <p><strong>Time:</strong> ${escapeHTML(item.preferred_time)}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(item.phone)}</p>
+        <p><strong>Type:</strong> ${escapeHTML(item.appointment_type)}</p>
+        <p><strong>Status:</strong> ${escapeHTML(appointmentStatusLabel(item.status))}</p>
+      </article>
+    `).join("");
   }
 
   /* =========================================================
@@ -1044,44 +1535,107 @@
       }
     });
 
-    if ($("refreshAppointmentsButton")) {
-      $("refreshAppointmentsButton").addEventListener(
-        "click",
-        loadAppointments
+    $("refreshAppointmentsButton").addEventListener(
+      "click",
+      loadAppointments
+    );
+
+    $("appointmentStatusFilter").addEventListener(
+      "change",
+      loadAppointments
+    );
+
+    $("appointmentsList").addEventListener("click", (event) => {
+      const actionButton = event.target.closest(
+        "[data-appointment-action]"
       );
-    }
 
-    if ($("appointmentStatusFilter")) {
-      $("appointmentStatusFilter").addEventListener(
-        "change",
-        loadAppointments
+      const rescheduleButton = event.target.closest(
+        "[data-appointment-reschedule]"
       );
-    }
 
-    if ($("appointmentsList")) {
-      $("appointmentsList").addEventListener("click", (event) => {
-        const actionButton = event.target.closest(
-          "[data-appointment-action]"
+      if (actionButton) {
+        updateAppointment(
+          actionButton.dataset.id,
+          actionButton.dataset.appointmentAction
         );
+      }
 
-        const rescheduleButton = event.target.closest(
-          "[data-appointment-reschedule]"
+      if (rescheduleButton) {
+        rescheduleAppointment(
+          rescheduleButton.dataset.appointmentReschedule
         );
+      }
+    });
 
-        if (actionButton) {
-          updateAppointment(
-            actionButton.dataset.id,
-            actionButton.dataset.appointmentAction
-          );
-        }
+    $("refreshInquiriesButton").addEventListener(
+      "click",
+      loadInquiries
+    );
 
-        if (rescheduleButton) {
-          rescheduleAppointment(
-            rescheduleButton.dataset.appointmentReschedule
-          );
-        }
-      });
-    }
+    $("inquiryStatusFilter").addEventListener(
+      "change",
+      loadInquiries
+    );
+
+    $("inquiriesList").addEventListener("click", (event) => {
+      const saveButton = event.target.closest("[data-save-inquiry]");
+      const deleteButton = event.target.closest("[data-delete-inquiry]");
+
+      if (saveButton) {
+        const card = saveButton.closest("[data-inquiry-card]");
+
+        saveInquiry(
+          saveButton.dataset.saveInquiry,
+          card
+        );
+      }
+
+      if (deleteButton) {
+        deleteInquiry(deleteButton.dataset.deleteInquiry);
+      }
+    });
+
+    $("clinicSettingsForm").addEventListener(
+      "submit",
+      saveClinicSettings
+    );
+
+    $("reloadClinicSettingsButton").addEventListener(
+      "click",
+      loadClinicSettings
+    );
+
+    $("calendarPrevious").addEventListener("click", () => {
+      selectedCalendarDate = new Date(
+        selectedCalendarDate.getFullYear(),
+        selectedCalendarDate.getMonth() - 1,
+        1
+      );
+
+      renderCalendar();
+    });
+
+    $("calendarNext").addEventListener("click", () => {
+      selectedCalendarDate = new Date(
+        selectedCalendarDate.getFullYear(),
+        selectedCalendarDate.getMonth() + 1,
+        1
+      );
+
+      renderCalendar();
+    });
+
+    $("calendarGrid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-calendar-date]");
+      if (!button) return;
+
+      const [year, month, day] =
+        button.dataset.calendarDate.split("-").map(Number);
+
+      selectedCalendarDate = new Date(year, month - 1, day);
+      renderCalendar();
+    });
   }
 
   /* =========================================================
@@ -1089,7 +1643,6 @@
      ========================================================= */
 
   async function start() {
-    // First paint must always show login, never dashboard.
     showLogin();
 
     try {
@@ -1097,9 +1650,12 @@
       initEditor();
       bindEvents();
 
-      // Do not automatically open dashboard from a saved session.
-      // The user must submit the login form on every visit.
-      await db.auth.signOut();
+      // Require a fresh admin login when opening this dashboard.
+      const { error } = await db.auth.signOut();
+
+      if (error) {
+        console.warn("Could not clear previous session:", error.message);
+      }
 
       currentUser = null;
       showLogin();
@@ -1111,5 +1667,10 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", start);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+
 })();
