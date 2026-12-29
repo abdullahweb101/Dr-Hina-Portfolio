@@ -770,6 +770,7 @@
 
   /* =========================================================
      APPOINTMENT MANAGEMENT
+     Existing appointment update workflow preserved.
      ========================================================= */
 
   function appointmentStatusLabel(status) {
@@ -1035,6 +1036,11 @@
      PATIENT INQUIRIES
      ========================================================= */
 
+  function inquiryStatusLabel(status) {
+    const found = INQUIRY_STATUSES.find(item => item[0] === status);
+    return found ? found[1] : "New";
+  }
+
   async function loadInquiries() {
     if (!currentUser) return;
 
@@ -1069,21 +1075,28 @@
           </option>
         `).join("");
 
+        const currentStatus = inquiryStatusLabel(item.status);
+
         return `
           <article class="inquiry-admin-card"
             data-inquiry-card="${escapeHTML(item.id)}">
 
-            <h3>${escapeHTML(item.patient_name)}</h3>
+            <div class="inquiry-admin-heading">
+              <h3>${escapeHTML(item.patient_name || "Patient")}</h3>
+              <span class="inquiry-current-status">
+                ${escapeHTML(currentStatus)}
+              </span>
+            </div>
 
             <div class="inquiry-admin-meta">
-              <div><strong>Phone:</strong> ${escapeHTML(item.phone)}</div>
+              <div><strong>Phone:</strong> ${escapeHTML(item.phone || "")}</div>
               <div><strong>Email:</strong> ${escapeHTML(item.email || "Not provided")}</div>
               <div><strong>Subject:</strong> ${escapeHTML(item.subject || "General enquiry")}</div>
               <div><strong>Received:</strong> ${escapeHTML(formatDate(item.created_at))}</div>
             </div>
 
             <p><strong>Patient message:</strong></p>
-            <p>${escapeHTML(item.message)}</p>
+            <p>${escapeHTML(item.message || "")}</p>
 
             <label for="inquiryStatus-${escapeHTML(item.id)}">
               Enquiry Status
@@ -1104,6 +1117,7 @@
               placeholder="Internal note (not visible to patient)">${escapeHTML(item.admin_note || "")}</textarea>
 
             <div class="inquiry-admin-actions">
+
               <button type="button"
                 class="admin-approve"
                 data-save-inquiry="${escapeHTML(item.id)}">
@@ -1111,10 +1125,17 @@
               </button>
 
               <button type="button"
+                class="admin-edit"
+                data-resolve-inquiry="${escapeHTML(item.id)}">
+                Mark Resolved
+              </button>
+
+              <button type="button"
                 class="admin-delete"
                 data-delete-inquiry="${escapeHTML(item.id)}">
                 Delete
               </button>
+
             </div>
 
             <p class="admin-muted" data-inquiry-feedback></p>
@@ -1127,45 +1148,95 @@
 
       message(
         $("inquiriesMessage"),
-        "Could not access patient enquiries. Check admin table permissions.",
+        "Could not access patient enquiries: " + error.message,
         "admin-error"
       );
     }
   }
 
   async function saveInquiry(id, card) {
-    if (!currentUser) return;
+    if (!currentUser || !card) return;
 
-    const status = card.querySelector("[data-inquiry-status]").value;
-    const note = card.querySelector("[data-inquiry-note]").value.trim();
+    const statusField = card.querySelector("[data-inquiry-status]");
+    const noteField = card.querySelector("[data-inquiry-note]");
     const feedback = card.querySelector("[data-inquiry-feedback]");
     const button = card.querySelector("[data-save-inquiry]");
 
+    if (!statusField || !noteField || !feedback) {
+      return;
+    }
+
+    const status = statusField.value;
+    const note = noteField.value.trim();
+
+    if (!INQUIRY_STATUSES.some(item => item[0] === status)) {
+      feedback.textContent = "Please select a valid enquiry status.";
+      feedback.className = "admin-error";
+      return;
+    }
+
     setBusy(button, true, "Saving...");
+    feedback.textContent = "Saving your changes...";
+    feedback.className = "admin-muted";
 
     try {
-      const { error } = await db
+      const { data, error } = await db
         .from("patient_inquiries")
         .update({
-          status,
+          status: status,
           admin_note: note,
           updated_at: new Date().toISOString()
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id,status,admin_note")
+        .single();
 
       if (error) throw error;
 
-      feedback.textContent = "Changes saved successfully.";
+      if (!data) {
+        throw new Error("No updated enquiry was returned.");
+      }
+
+      const statusText = inquiryStatusLabel(data.status);
+
+      const statusBadge = card.querySelector(".inquiry-current-status");
+
+      if (statusBadge) {
+        statusBadge.textContent = statusText;
+      }
+
+      statusField.value = data.status;
+      noteField.value = data.admin_note || "";
+
+      feedback.textContent =
+        "Changes saved successfully. Current status: " + statusText;
+
       feedback.className = "admin-success";
 
       await refreshStats();
 
     } catch (error) {
-      feedback.textContent = "Save failed: " + error.message;
+      feedback.textContent =
+        "Save failed: " + (error.message || "Unknown database error");
+
       feedback.className = "admin-error";
+
     } finally {
       setBusy(button, false);
     }
+  }
+
+  async function resolveInquiry(id, card) {
+    if (!currentUser || !card) return;
+
+    const statusField = card.querySelector("[data-inquiry-status]");
+    const feedback = card.querySelector("[data-inquiry-feedback]");
+
+    if (!statusField || !feedback) return;
+
+    statusField.value = "resolved";
+
+    await saveInquiry(id, card);
   }
 
   async function deleteInquiry(id) {
@@ -1174,12 +1245,23 @@
     if (!confirm("Permanently delete this enquiry?")) return;
 
     try {
-      const { error } = await db
+      const { data, error } = await db
         .from("patient_inquiries")
         .delete()
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
       if (error) throw error;
+
+      if (!data || data.length === 0) {
+        throw new Error("No enquiry was deleted. Check admin permissions.");
+      }
+
+      message(
+        $("inquiriesMessage"),
+        "Enquiry deleted successfully.",
+        "admin-success"
+      );
 
       await loadInquiries();
       await refreshStats();
@@ -1581,14 +1663,16 @@
     $("inquiriesList").addEventListener("click", (event) => {
       const saveButton = event.target.closest("[data-save-inquiry]");
       const deleteButton = event.target.closest("[data-delete-inquiry]");
+      const resolveButton = event.target.closest("[data-resolve-inquiry]");
 
       if (saveButton) {
         const card = saveButton.closest("[data-inquiry-card]");
+        saveInquiry(saveButton.dataset.saveInquiry, card);
+      }
 
-        saveInquiry(
-          saveButton.dataset.saveInquiry,
-          card
-        );
+      if (resolveButton) {
+        const card = resolveButton.closest("[data-inquiry-card]");
+        resolveInquiry(resolveButton.dataset.resolveInquiry, card);
       }
 
       if (deleteButton) {
