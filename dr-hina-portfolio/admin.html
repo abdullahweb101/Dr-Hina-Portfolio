@@ -5,220 +5,319 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Doctor Admin Login | Dr. Hina Murtaza</title>
+  <title>Doctor Admin Dashboard | Dr. Hina Murtaza</title>
   <meta name="robots" content="noindex,nofollow">
 
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
 
   <style>
-    [hidden] {
-      display: none !important;
-    }
+    [hidden] { display:none !important; }
 
     .admin-shell {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 25px;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:25px;
     }
 
-    .login-card {
-      width: min(440px, 100%);
-    }
+    .login-card { width:min(440px,100%); }
 
     .dashboard {
-      width: min(1450px, 100%);
-      min-height: calc(100vh - 50px);
-      display: grid;
-      grid-template-columns: 245px minmax(0, 1fr);
-      background: #fff;
-      border-radius: 9px;
-      overflow: hidden;
-      box-shadow: 0 18px 55px rgba(18,43,64,.09);
+      width:min(1450px,100%);
+      min-height:calc(100vh - 50px);
+      display:grid;
+      grid-template-columns:245px minmax(0,1fr);
+      background:#fff;
+      border-radius:9px;
+      overflow:hidden;
+      box-shadow:0 18px 55px rgba(18,43,64,.09);
     }
 
-    .admin-shell:has(.dashboard:not([hidden])) {
-      display: block;
-    }
-
-    .admin-main {
-      min-width: 0;
-      padding: 28px;
-    }
-
-    .admin-view {
-      width: 100%;
-    }
-
-    .editor-card {
-      margin-bottom: 20px;
-    }
+    .admin-shell:has(.dashboard:not([hidden])) { display:block; }
+    .admin-main { min-width:0; padding:28px; }
+    .admin-view { width:100%; }
+    .editor-card { margin-bottom:20px; }
 
     .editor-wrap {
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 8px;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:6px;
+      overflow:hidden;
+      margin-top:8px;
     }
 
-    #editor,
-    #editor .ql-editor {
-      min-height: 350px;
-      font-size: 15px;
-      line-height: 1.8;
-      color: #243447;
+    #editor,#editor .ql-editor {
+      min-height:350px;
+      font-size:15px;
+      line-height:1.8;
+      color:#243447;
     }
 
     .ql-toolbar.ql-snow {
-      background: #f5f8fa;
-      border: 0;
-      border-bottom: 1px solid #e2e9ee;
+      background:#f5f8fa;
+      border:0;
+      border-bottom:1px solid #e2e9ee;
     }
 
     .ql-container.ql-snow {
-      border: 0;
-      font-family: Arial, sans-serif;
+      border:0;
+      font-family:Arial,sans-serif;
     }
 
-    .editor-actions,
-    .admin-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 15px 0;
+    .editor-actions,.admin-actions {
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:15px 0;
     }
 
-    .editor-actions button,
-    .admin-actions button {
-      border: 0;
-      border-radius: 5px;
-      padding: 10px 15px;
-      cursor: pointer;
-      font-weight: 700;
+    .editor-actions button,.admin-actions button {
+      border:0;
+      border-radius:5px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-weight:700;
     }
 
-    #previewButton,
-    #clearPreviewButton,
-    #resetEditorButton,
-    #refreshContentButton,
-    #refreshAppointmentsButton {
-      background: #eaf5f3;
-      color: #173650;
+    #previewButton,#clearPreviewButton,#resetEditorButton,
+    #refreshContentButton,#refreshAppointmentsButton,
+    #refreshInquiriesButton,#reloadClinicSettingsButton {
+      background:#eaf5f3;
+      color:#173650;
     }
 
-    #saveContentButton {
-      background: #3d9b98;
-      color: #fff;
+    #saveContentButton,#saveClinicSettingsButton {
+      background:#3d9b98;
+      color:#fff;
     }
 
     #previewPanel {
-      margin: 20px 0;
-      padding: 22px;
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 7px;
+      margin:20px 0;
+      padding:22px;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:7px;
     }
 
     .editor-preview {
-      color: #243447;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
+      color:#243447;
+      line-height:1.8;
+      overflow-wrap:anywhere;
     }
 
-    .editor-preview img,
-    .admin-content-item img,
-    #currentImage img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 5px;
+    .editor-preview img,.admin-content-item img,#currentImage img {
+      max-width:100%;
+      height:auto;
+      border-radius:5px;
     }
 
     .admin-content-item {
-      background: #fff;
-      border: 1px solid #e2e9ee;
-      border-radius: 6px;
-      padding: 18px;
-      margin: 12px 0;
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:6px;
+      padding:18px;
+      margin:12px 0;
+      overflow-wrap:anywhere;
     }
 
-    .admin-content-item img,
-    #currentImage img {
-      max-width: 180px;
-      margin-top: 10px;
+    .admin-content-item img,#currentImage img {
+      max-width:180px;
+      margin-top:10px;
     }
 
     .admin-muted {
-      display: block;
-      font-size: 11px;
-      color: #8997a3;
-      margin-top: 5px;
+      display:block;
+      font-size:11px;
+      color:#8997a3;
+      margin-top:5px;
     }
 
-    .admin-error {
-      color: #b33b3b;
+    .admin-error { color:#b33b3b; }
+    .admin-success { color:#247a59; }
+
+    #contentMessage,#loginMessage,#dashboardMessage,
+    #appointmentsMessage,#inquiriesMessage,#clinicSettingsMessage,
+    #calendarMessage {
+      font-size:13px;
+      margin-top:12px;
     }
 
-    .admin-success {
-      color: #247a59;
-    }
-
-    #contentMessage,
-    #loginMessage,
-    #dashboardMessage,
-    #appointmentsMessage {
-      font-size: 13px;
-      margin-top: 12px;
-    }
-
-    .admin-edit {
-      background: #eaf5f3;
-      color: #173650;
-    }
-
-    .admin-delete {
-      background: #fff0ef;
-      color: #a52f2f;
-    }
-
-    .admin-approve {
-      background: #e8f5ed;
-      color: #247a59;
-    }
+    .admin-edit { background:#eaf5f3;color:#173650; }
+    .admin-delete { background:#fff0ef;color:#a52f2f; }
+    .admin-approve { background:#e8f5ed;color:#247a59; }
 
     .appointment-card p {
-      line-height: 1.7;
-      overflow-wrap: anywhere;
+      line-height:1.7;
+      overflow-wrap:anywhere;
     }
 
-    .appointment-card h3 {
-      margin-bottom: 12px;
+    .appointment-card h3 { margin-bottom:12px; }
+    #appointmentStatusFilter { min-width:170px; }
+
+    /* INQUIRIES */
+    .inquiry-admin-card {
+      background:#fff;
+      border:1px solid #e2e9ee;
+      border-radius:7px;
+      padding:18px;
+      margin:14px 0;
+      overflow-wrap:anywhere;
     }
 
-    #appointmentStatusFilter {
-      min-width: 170px;
+    .inquiry-admin-card h3 { margin-bottom:10px;color:#10243a; }
+
+    .inquiry-admin-meta {
+      font-size:12px;
+      line-height:1.8;
+      color:#718096;
+      margin:10px 0;
     }
 
-    @media (max-width: 800px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-      }
-
-      .admin-main {
-        padding: 18px;
-      }
+    .inquiry-admin-card textarea,
+    .inquiry-admin-card select {
+      width:100%;
+      padding:10px;
+      border:1px solid #d8e1e6;
+      border-radius:5px;
+      margin:7px 0;
     }
 
-    @media (max-width: 680px) {
-      #editor,
-      #editor .ql-editor {
-        min-height: 260px;
-      }
+    .inquiry-admin-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
 
-      .editor-actions button {
-        flex: 1 1 auto;
-      }
+    .inquiry-admin-actions button {
+      padding:9px 12px;
+      border:0;
+      border-radius:5px;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    /* CLINIC SETTINGS */
+    .settings-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+    }
+
+    .settings-field { margin:12px 0;min-width:0; }
+    .settings-field.full { grid-column:1/-1; }
+
+    .settings-field label {
+      display:block;
+      font-size:12px;
+      font-weight:700;
+      margin-bottom:7px;
+      color:#465b6c;
+    }
+
+    .settings-field input:not([type="checkbox"]),
+    .settings-field textarea {
+      width:100%;
+      padding:12px;
+      border:1px solid #d8e1e6;
+      border-radius:5px;
+      background:#fff;
+      color:#243447;
+      font:13px Arial,sans-serif;
+    }
+
+    .settings-field textarea { min-height:90px;resize:vertical; }
+
+    /* CALENDAR */
+    .calendar-toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin:18px 0;
+    }
+
+    .calendar-toolbar button {
+      padding:9px 13px;
+      border:0;
+      border-radius:5px;
+      background:#eaf5f3;
+      color:#173650;
+      cursor:pointer;
+    }
+
+    .calendar-grid {
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:5px;
+    }
+
+    .calendar-day-name {
+      text-align:center;
+      font-size:11px;
+      font-weight:700;
+      color:#718096;
+      padding:10px 2px;
+    }
+
+    .calendar-date {
+      min-height:75px;
+      padding:8px 5px;
+      border:1px solid #e2e9ee;
+      background:#fff;
+      border-radius:5px;
+      cursor:pointer;
+      text-align:left;
+      color:#243447;
+    }
+
+    .calendar-date:hover { border-color:#3d9b98; }
+    .calendar-date.selected { border:2px solid #3d9b98;background:#eaf5f3; }
+    .calendar-date.today { box-shadow:inset 0 0 0 1px #c79c58; }
+    .calendar-date.muted { opacity:.35; }
+    .calendar-date strong { display:block;font-size:12px; }
+
+    .calendar-count {
+      display:inline-block;
+      margin-top:7px;
+      padding:3px 5px;
+      border-radius:4px;
+      background:#eaf5f3;
+      color:#173650;
+      font-size:10px;
+    }
+
+    .calendar-selected-list {
+      margin-top:22px;
+      padding-top:18px;
+      border-top:1px solid #e2e9ee;
+    }
+
+    .calendar-appointment {
+      padding:13px;
+      border:1px solid #e2e9ee;
+      border-radius:6px;
+      margin:10px 0;
+      background:#fff;
+    }
+
+    .admin-sidebar { min-width:0; }
+    .admin-nav button { width:100%;text-align:left; }
+
+    @media(max-width:800px) {
+      .dashboard { grid-template-columns:1fr; }
+      .admin-main { padding:18px; }
+    }
+
+    @media(max-width:680px) {
+      #editor,#editor .ql-editor { min-height:260px; }
+      .editor-actions button { flex:1 1 auto; }
+      .settings-grid { grid-template-columns:1fr; }
+      .settings-field.full { grid-column:auto; }
+      .calendar-date { min-height:57px;padding:5px 3px; }
+      .calendar-count { font-size:9px;padding:2px 3px; }
     }
   </style>
 </head>
@@ -242,30 +341,17 @@
     <p class="muted">Sign in to manage your professional portfolio.</p>
 
     <form id="loginForm">
-
       <label for="loginEmail">Email Address</label>
-      <input
-        id="loginEmail"
-        type="email"
-        autocomplete="username"
-        placeholder="Enter your email"
-        required
-      >
+      <input id="loginEmail" type="email" autocomplete="username"
+        placeholder="Enter your email" required>
 
       <label for="loginPassword">Password</label>
-      <input
-        id="loginPassword"
-        type="password"
+      <input id="loginPassword" type="password"
         autocomplete="current-password"
-        placeholder="Enter your password"
-        required
-      >
+        placeholder="Enter your password" required>
 
-      <button
-        type="submit"
-        id="loginButton"
-        class="btn btn-primary full-width"
-      >
+      <button type="submit" id="loginButton"
+        class="btn btn-primary full-width">
         Login to Dashboard
       </button>
 
@@ -274,7 +360,6 @@
 
     <a href="index.html" class="back-link">← Back to Website</a>
   </section>
-
 
   <!-- DASHBOARD -->
   <section class="dashboard" id="dashboardPanel" hidden>
@@ -303,12 +388,14 @@
         <button type="button" data-view="manage">Manage Content</button>
         <button type="button" data-view="reviews">Patient Reviews</button>
         <button type="button" data-view="appointments">Appointments</button>
+        <button type="button" data-view="inquiries">Patient Inquiries</button>
+        <button type="button" data-view="calendar">Calendar</button>
+        <button type="button" data-view="settings">Clinic Settings</button>
       </nav>
 
       <button type="button" id="logoutButton" class="logout-btn">
         ↪ Logout
       </button>
-
     </aside>
 
     <div class="admin-main">
@@ -322,55 +409,49 @@
 
       <!-- OVERVIEW -->
       <section class="admin-view" id="overviewView">
-
         <h2 class="section-title">Dashboard Overview</h2>
 
         <div class="stat-grid">
-
           <div class="stat-card">
             <span>Total Content</span>
             <strong id="totalContent">0</strong>
           </div>
-
           <div class="stat-card">
             <span>Published Content</span>
             <strong id="publishedContent">0</strong>
           </div>
-
           <div class="stat-card">
             <span>Pending Reviews</span>
             <strong id="pendingReviews">0</strong>
           </div>
-
           <div class="stat-card">
             <span>Pending Appointments</span>
             <strong id="pendingAppointments">0</strong>
           </div>
-
+          <div class="stat-card">
+            <span>New Inquiries</span>
+            <strong id="newInquiries">0</strong>
+          </div>
         </div>
 
         <div class="admin-info">
           <h3>Welcome to Your Dashboard</h3>
           <p>
-            Manage your medical articles, website updates, case studies,
-            patient reviews and appointment requests from one place.
+            Manage medical articles, website updates, case studies,
+            patient reviews, appointments, patient enquiries and clinic
+            information from one place.
           </p>
           <p id="dashboardMessage" role="status"></p>
         </div>
-
       </section>
-
 
       <!-- CREATE CONTENT -->
       <section class="admin-view" id="createView" hidden>
-
         <div class="editor-card">
-
           <p class="eyebrow">CONTENT MANAGEMENT</p>
           <h2 id="editorHeading">Create New Article</h2>
 
           <form id="contentForm">
-
             <input type="hidden" id="editingId">
 
             <label for="contentType">Content Type</label>
@@ -382,52 +463,32 @@
             </select>
 
             <label for="contentTitle">Article Title</label>
-            <input
-              id="contentTitle"
-              type="text"
-              maxlength="180"
-              placeholder="Enter your article title"
-              required
-            >
+            <input id="contentTitle" type="text" maxlength="180"
+              placeholder="Enter your article title" required>
 
             <label for="contentExcerpt">Short Summary</label>
-            <textarea
-              id="contentExcerpt"
-              rows="3"
-              placeholder="Write a short introduction"
-            ></textarea>
+            <textarea id="contentExcerpt" rows="3"
+              placeholder="Write a short introduction"></textarea>
 
             <label for="seoTitle">SEO Title</label>
-            <input
-              id="seoTitle"
-              type="text"
-              maxlength="70"
-              placeholder="SEO title for Google search results"
-            >
+            <input id="seoTitle" type="text" maxlength="70"
+              placeholder="SEO title for Google search results">
 
             <small class="admin-muted">
               Recommended: approximately 50–60 characters.
             </small>
 
             <label for="seoDescription">SEO Meta Description</label>
-            <textarea
-              id="seoDescription"
-              rows="3"
-              maxlength="170"
-              placeholder="Write a search-engine-friendly description"
-            ></textarea>
+            <textarea id="seoDescription" rows="3" maxlength="170"
+              placeholder="Write a search-engine-friendly description"></textarea>
 
             <small class="admin-muted">
               Recommended: approximately 140–160 characters.
             </small>
 
             <label for="contentSlug">Article URL Slug</label>
-            <input
-              id="contentSlug"
-              type="text"
-              maxlength="180"
-              placeholder="laparoscopic-surgery-guide"
-            >
+            <input id="contentSlug" type="text" maxlength="180"
+              placeholder="laparoscopic-surgery-guide">
 
             <small class="admin-muted">
               Use English letters, numbers and hyphens.
@@ -449,16 +510,10 @@
             </section>
 
             <label for="contentImage">Featured Image</label>
-            <input
-              id="contentImage"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-            >
+            <input id="contentImage" type="file"
+              accept="image/png,image/jpeg,image/webp">
 
-            <small class="admin-muted">
-              JPG, PNG or WebP. Maximum 5 MB.
-            </small>
-
+            <small class="admin-muted">JPG, PNG or WebP. Maximum 5 MB.</small>
             <div id="currentImage"></div>
 
             <label class="check-row">
@@ -472,48 +527,35 @@
             </div>
 
             <p id="contentMessage" role="status"></p>
-
           </form>
         </div>
       </section>
 
-
       <!-- MANAGE CONTENT -->
       <section class="admin-view" id="manageView" hidden>
-
         <div class="editor-card">
           <p class="eyebrow">WEBSITE CONTENT</p>
           <h2>Manage Website Content</h2>
 
-          <button
-            type="button"
-            id="refreshContentButton"
-            class="btn btn-light"
-          >
+          <button type="button" id="refreshContentButton" class="btn btn-light">
             Refresh Content
           </button>
 
           <div id="manageList" class="manage-list"></div>
         </div>
-
       </section>
 
-
-      <!-- PATIENT REVIEWS -->
+      <!-- REVIEWS -->
       <section class="admin-view" id="reviewsView" hidden>
-
         <div class="editor-card">
           <p class="eyebrow">PATIENT FEEDBACK</p>
           <h2>Patient Reviews</h2>
           <div id="reviewsList" class="manage-list"></div>
         </div>
-
       </section>
 
-
-      <!-- APPOINTMENT MANAGEMENT -->
+      <!-- APPOINTMENTS -->
       <section class="admin-view" id="appointmentsView" hidden>
-
         <div class="editor-card">
           <p class="eyebrow">PATIENT APPOINTMENTS</p>
           <h2>Appointment Requests</h2>
@@ -526,7 +568,6 @@
 
           <div class="editor-actions">
             <label for="appointmentStatusFilter">Filter by status</label>
-
             <select id="appointmentStatusFilter">
               <option value="all">All appointments</option>
               <option value="pending">Pending</option>
@@ -542,17 +583,156 @@
           </div>
 
           <p id="appointmentsMessage" role="status"></p>
-
           <div id="appointmentsList" class="manage-list">
             Appointment requests will appear here.
           </div>
         </div>
+      </section>
 
+      <!-- PATIENT INQUIRIES -->
+      <section class="admin-view" id="inquiriesView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">PATIENT COMMUNICATION</p>
+          <h2>Patient Inquiries</h2>
+
+          <div class="editor-actions">
+            <label for="inquiryStatusFilter">Filter by status</label>
+            <select id="inquiryStatusFilter">
+              <option value="all">All enquiries</option>
+              <option value="new">New</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+
+            <button type="button" id="refreshInquiriesButton">
+              Refresh Inquiries
+            </button>
+          </div>
+
+          <p id="inquiriesMessage" role="status"></p>
+          <div id="inquiriesList" class="manage-list">
+            Enquiries will appear here.
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="admin-view" id="calendarView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">CLINIC SCHEDULE</p>
+          <h2>Appointment Calendar</h2>
+
+          <p class="admin-muted">
+            View appointments by month and select a date to see its
+            appointment details.
+          </p>
+
+          <div class="calendar-toolbar">
+            <button type="button" id="calendarPrevious">← Previous</button>
+            <h3 id="calendarMonthTitle"></h3>
+            <button type="button" id="calendarNext">Next →</button>
+          </div>
+
+          <div class="calendar-grid" id="calendarGrid"></div>
+
+          <div class="calendar-selected-list">
+            <h3 id="calendarSelectedTitle">Select a date</h3>
+            <div id="calendarAppointmentsList"></div>
+          </div>
+
+          <p id="calendarMessage" role="status"></p>
+        </div>
+      </section>
+
+      <!-- CLINIC SETTINGS -->
+      <section class="admin-view" id="settingsView" hidden>
+        <div class="editor-card">
+          <p class="eyebrow">CLINIC INFORMATION</p>
+          <h2>Clinic Settings</h2>
+
+          <p class="admin-muted">
+            Update clinic contact information, address, consultation
+            timings and public location visibility.
+          </p>
+
+          <form id="clinicSettingsForm">
+            <div class="settings-grid">
+
+              <div class="settings-field">
+                <label for="settingClinicName">Clinic Name</label>
+                <input id="settingClinicName" maxlength="150" required>
+              </div>
+
+              <div class="settings-field">
+                <label for="settingHospitalName">Hospital Name</label>
+                <input id="settingHospitalName" maxlength="150">
+              </div>
+
+              <div class="settings-field full">
+                <label for="settingAddress">Clinic Address</label>
+                <textarea id="settingAddress" maxlength="1000"></textarea>
+              </div>
+
+              <div class="settings-field">
+                <label for="settingPhone">Phone</label>
+                <input id="settingPhone" type="tel" maxlength="40">
+              </div>
+
+              <div class="settings-field">
+                <label for="settingWhatsapp">WhatsApp</label>
+                <input id="settingWhatsapp" type="tel" maxlength="40">
+              </div>
+
+              <div class="settings-field">
+                <label for="settingEmail">Email</label>
+                <input id="settingEmail" type="email" maxlength="150">
+              </div>
+
+              <div class="settings-field">
+                <label for="settingHours">Opening Hours</label>
+                <input id="settingHours" maxlength="250">
+              </div>
+
+              <div class="settings-field full">
+                <label for="settingMapsUrl">Google Maps URL</label>
+                <input id="settingMapsUrl" type="url" maxlength="1000"
+                  placeholder="https://maps.google.com/...">
+              </div>
+
+            </div>
+
+            <div class="settings-field">
+              <label>
+                <input type="checkbox" id="settingLocationEnabled">
+                Show clinic location and map link on public website
+              </label>
+            </div>
+
+            <div class="settings-field">
+              <label>
+                <input type="checkbox" id="settingIsPublic">
+                Make clinic details publicly visible
+              </label>
+            </div>
+
+            <div class="editor-actions">
+              <button type="submit" id="saveClinicSettingsButton">
+                Save Clinic Settings
+              </button>
+
+              <button type="button" id="reloadClinicSettingsButton">
+                Reload Settings
+              </button>
+            </div>
+
+            <p id="clinicSettingsMessage" role="status"></p>
+          </form>
+        </div>
       </section>
 
     </div>
   </section>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
