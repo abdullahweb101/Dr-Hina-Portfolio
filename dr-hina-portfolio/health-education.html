@@ -3,553 +3,479 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Health & Education Articles | Dr. Hina Murtaza</title>
-  <meta name="description" content="Explore health education articles and patient information from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi, Pakistan.">
+  <title>Health & Education | Dr. Hina Murtaza</title>
+  <meta name="description" content="Explore health information and educational articles by Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi.">
   <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://dr-hina-portfolio.abdullahweb101.workers.dev/health-education.html">
-  <meta name="theme-color" content="#10243a">
+  <link rel="canonical" href="https://YOUR-DOMAIN/health-education.html">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Health & Education | Dr. Hina Murtaza">
-  <meta property="og:description" content="Patient-focused health education and informative articles from Dr. Hina Murtaza.">
-  <meta property="og:url" content="https://dr-hina-portfolio.abdullahweb101.workers.dev/health-education.html">
+  <meta property="og:description" content="Health information and educational resources from Dr. Hina Murtaza.">
+  <meta property="og:url" content="https://YOUR-DOMAIN/health-education.html">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
 
   <style>
     :root {
-      --he-navy: #10243a;
-      --he-navy2: #173650;
-      --he-teal: #3d9b98;
-      --he-mint: #eaf5f3;
-      --he-ink: #243447;
-      --he-muted: #718096;
-      --he-line: #e2e9ee;
-      --he-paper: #ffffff;
-      --he-soft: #f5f8fa;
+      --navy:#10243a;
+      --navy2:#173650;
+      --teal:#3d9b98;
+      --mint:#eaf5f3;
+      --ink:#243447;
+      --muted:#718096;
+      --line:#e2e9ee;
+      --paper:#fff;
+      --soft:#f5f8fa;
+      --gold:#c79c58;
+      --shadow:0 14px 40px rgba(16,36,58,.08);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing:border-box; }
+
+    html { scroll-behavior:smooth; }
 
     body {
-      margin: 0;
-      background: var(--he-soft);
-      color: var(--he-ink);
-      font-family: "DM Sans", sans-serif;
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family:"DM Sans",sans-serif;
+      line-height:1.7;
     }
 
-    a {
-      text-decoration: none;
+    a { color:inherit; text-decoration:none; }
+
+    .he-container {
+      width:min(1160px, calc(100% - 40px));
+      margin:auto;
     }
 
     .he-topline {
-      background: var(--he-navy);
-      color: #dce8ed;
-      font-size: 12px;
-      padding: 10px 20px;
+      background:var(--navy);
+      color:#dce8ef;
+      padding:8px 0;
+      font-size:12px;
     }
 
     .he-topline-inner {
-      max-width: 1160px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .he-topline a {
-      color: #dce8ed;
+      display:flex;
+      justify-content:space-between;
+      gap:15px;
+      flex-wrap:wrap;
     }
 
     .he-header {
-      background: #fff;
-      border-bottom: 1px solid var(--he-line);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:50;
     }
 
     .he-nav {
-      max-width: 1160px;
-      margin: auto;
-      min-height: 82px;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
+      min-height:78px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:24px;
     }
 
     .he-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--he-navy);
-    }
-
-    .he-brand-mark {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      background: var(--he-navy);
-      color: #fff;
-      border-radius: 5px;
-      font-family: "Playfair Display", serif;
-      font-size: 18px;
-    }
-
-    .he-brand strong,
-    .he-brand small {
-      display: block;
+      display:flex;
+      flex-direction:column;
+      line-height:1.3;
     }
 
     .he-brand strong {
-      font-size: 16px;
+      font-family:"Playfair Display",serif;
+      color:var(--navy);
+      font-size:21px;
     }
 
-    .he-brand small {
-      color: var(--he-muted);
-      font-size: 9px;
-      letter-spacing: 1px;
-      margin-top: 4px;
+    .he-brand span {
+      color:var(--muted);
+      font-size:11px;
+      letter-spacing:.4px;
     }
 
-    .he-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
+    .he-links {
+      display:flex;
+      align-items:center;
+      gap:23px;
+      font-size:13px;
+      font-weight:600;
+      color:var(--navy);
     }
 
-    .he-nav-links a {
-      color: #536477;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .he-links a:hover { color:var(--teal); }
 
-    .he-nav-links a:hover {
-      color: var(--he-teal);
-    }
-
-    .he-nav-links .he-nav-cta {
-      background: var(--he-teal);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 4px;
+    .he-nav-cta {
+      background:var(--teal);
+      color:#fff!important;
+      padding:11px 17px;
+      border-radius:6px;
     }
 
     .he-hero {
-      background: var(--he-navy);
-      color: #fff;
-      padding: 75px 20px 80px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .he-hero-inner {
-      max-width: 1160px;
-      margin: auto;
-      position: relative;
-      z-index: 1;
+      background:
+        radial-gradient(circle at 85% 15%,rgba(61,155,152,.22),transparent 30%),
+        linear-gradient(120deg,var(--navy),var(--navy2));
+      color:#fff;
+      padding:76px 0 70px;
     }
 
     .he-eyebrow {
-      color: var(--he-teal);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin: 0 0 15px;
-    }
-
-    .he-hero .he-eyebrow {
-      color: #8dc9c2;
+      color:#a9d8d4;
+      text-transform:uppercase;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:2px;
+      margin-bottom:14px;
     }
 
     .he-hero h1 {
-      max-width: 760px;
-      font: 700 clamp(34px, 5vw, 55px)/1.15 "Playfair Display", serif;
-      margin: 0 0 20px;
+      font-family:"Playfair Display",serif;
+      font-size:clamp(34px,5vw,54px);
+      line-height:1.15;
+      max-width:760px;
+      margin:0 0 18px;
     }
 
-    .he-hero p:not(.he-eyebrow) {
-      max-width: 690px;
-      color: #c2d0d9;
-      font-size: 15px;
-      line-height: 1.9;
-      margin: 0;
+    .he-hero p {
+      color:#d8e4eb;
+      max-width:690px;
+      font-size:16px;
+      margin:0;
     }
 
-    .he-hero-decoration {
-      position: absolute;
-      width: 330px;
-      height: 330px;
-      border: 1px solid rgba(141, 201, 194, .15);
-      border-radius: 50%;
-      right: 7%;
-      top: -130px;
+    .he-shortcuts {
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:28px;
     }
 
-    .he-hero-decoration::after {
-      content: "";
-      position: absolute;
-      inset: 35px;
-      border: 1px solid rgba(141, 201, 194, .12);
-      border-radius: 50%;
+    .he-shortcuts a {
+      border:1px solid rgba(255,255,255,.35);
+      border-radius:5px;
+      padding:10px 17px;
+      color:#fff;
+      font-size:13px;
+      font-weight:600;
     }
 
-    .he-main {
-      max-width: 1160px;
-      margin: auto;
-      padding: 65px 20px 80px;
+    .he-shortcuts a:hover {
+      background:#fff;
+      color:var(--navy);
     }
+
+    .he-section {
+      padding:68px 0;
+      scroll-margin-top:95px;
+    }
+
+    .he-section:nth-of-type(even) { background:var(--soft); }
 
     .he-section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 25px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:28px;
     }
 
     .he-section-heading h2 {
-      color: var(--he-navy);
-      font: 700 31px "Playfair Display", serif;
-      margin: 0;
+      font-family:"Playfair Display",serif;
+      font-size:clamp(27px,4vw,36px);
+      color:var(--navy);
+      line-height:1.2;
+      margin:0 0 9px;
     }
 
     .he-section-heading p {
-      color: var(--he-muted);
-      font-size: 13px;
-      line-height: 1.7;
-      max-width: 590px;
-      margin: 10px 0 0;
-    }
-
-    .he-search-wrap {
-      width: min(330px, 100%);
-    }
-
-    .he-search-wrap label {
-      display: block;
-      color: var(--he-navy);
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 8px;
+      color:var(--muted);
+      font-size:14px;
+      margin:0;
     }
 
     .he-search {
-      width: 100%;
-      min-height: 46px;
-      border: 1px solid var(--he-line);
-      border-radius: 4px;
-      background: #fff;
-      padding: 0 14px;
-      color: var(--he-ink);
-      font: inherit;
-      outline: none;
+      width:min(290px,100%);
+      padding:12px 14px;
+      border:1px solid var(--line);
+      border-radius:6px;
+      outline:none;
+      background:#fff;
+      color:var(--ink);
+      font:inherit;
+      font-size:13px;
     }
 
     .he-search:focus {
-      border-color: var(--he-teal);
-      box-shadow: 0 0 0 3px rgba(61, 155, 152, .12);
-    }
-
-    .he-results-info {
-      color: var(--he-muted);
-      font-size: 12px;
-      margin: 0 0 20px;
+      border-color:var(--teal);
+      box-shadow:0 0 0 3px rgba(61,155,152,.12);
     }
 
     .he-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:24px;
     }
 
     .he-card {
-      background: #fff;
-      border: 1px solid var(--he-line);
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      transition: transform .2s ease, box-shadow .2s ease;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:9px;
+      overflow:hidden;
+      box-shadow:0 5px 20px rgba(16,36,58,.035);
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+      transition:transform .2s,box-shadow .2s;
     }
 
     .he-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 35px rgba(16, 36, 58, .09);
+      transform:translateY(-4px);
+      box-shadow:var(--shadow);
     }
 
     .he-card-image {
-      height: 190px;
-      width: 100%;
-      object-fit: cover;
-      background: var(--he-mint);
-      display: block;
+      width:100%;
+      height:205px;
+      object-fit:cover;
+      display:block;
+      background:var(--mint);
     }
 
     .he-card-placeholder {
-      height: 190px;
-      display: grid;
-      place-items: center;
-      background: var(--he-mint);
-      color: var(--he-teal);
-      font: 700 43px "Playfair Display", serif;
+      height:205px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,var(--mint),#dcece9);
+      color:var(--teal);
+      font-size:42px;
     }
 
-    .he-card-body {
-      padding: 23px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
+    .he-card-content {
+      padding:21px;
+      display:flex;
+      flex-direction:column;
+      flex:1;
     }
 
-    .he-card-date {
-      color: var(--he-teal);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
+    .he-card-label {
+      color:var(--teal);
+      font-size:10px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:1.2px;
+      margin-bottom:8px;
     }
 
     .he-card h3 {
-      color: var(--he-navy);
-      font: 700 20px/1.35 "Playfair Display", serif;
-      margin: 0 0 12px;
+      color:var(--navy);
+      font-family:"Playfair Display",serif;
+      font-size:21px;
+      line-height:1.35;
+      margin:0 0 10px;
     }
 
     .he-card p {
-      color: var(--he-muted);
-      font-size: 13px;
-      line-height: 1.8;
-      margin: 0 0 22px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.75;
+      margin:0 0 17px;
     }
 
-    .he-read-link {
-      color: var(--he-teal);
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: auto;
+    .he-card-bottom {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      border-top:1px solid var(--line);
+      padding-top:13px;
+      margin-top:auto;
     }
 
-    .he-read-link:hover {
-      color: var(--he-navy);
+    .he-date {
+      color:var(--muted);
+      font-size:11px;
     }
 
-    .he-state {
-      background: #fff;
-      border: 1px solid var(--he-line);
-      border-radius: 5px;
-      padding: 35px 22px;
-      text-align: center;
-      color: var(--he-muted);
-      font-size: 13px;
-      line-height: 1.8;
-      grid-column: 1 / -1;
+    .he-read {
+      color:var(--teal);
+      font-size:12px;
+      font-weight:700;
     }
 
-    .he-state strong {
-      display: block;
-      color: var(--he-navy);
-      font: 700 22px "Playfair Display", serif;
-      margin-bottom: 8px;
+    .he-read:hover { color:var(--navy); }
+
+    .he-status {
+      background:#fff;
+      border:1px dashed var(--line);
+      border-radius:8px;
+      padding:25px;
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      grid-column:1/-1;
     }
 
     .he-pagination {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: 38px;
-      flex-wrap: wrap;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:30px;
     }
 
     .he-page-btn {
-      min-width: 40px;
-      height: 40px;
-      border: 1px solid var(--he-line);
-      background: #fff;
-      color: var(--he-navy);
-      border-radius: 4px;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      min-width:38px;
+      height:38px;
+      padding:0 12px;
+      border:1px solid var(--line);
+      border-radius:5px;
+      background:#fff;
+      color:var(--navy);
+      font:inherit;
+      font-size:13px;
+      cursor:pointer;
     }
 
-    .he-page-btn:hover,
-    .he-page-btn.active {
-      background: var(--he-navy);
-      border-color: var(--he-navy);
-      color: #fff;
+    .he-page-btn.active,
+    .he-page-btn:hover:not(:disabled) {
+      background:var(--navy);
+      color:#fff;
+      border-color:var(--navy);
     }
 
     .he-page-btn:disabled {
-      opacity: .4;
-      cursor: not-allowed;
+      opacity:.4;
+      cursor:not-allowed;
     }
 
-    .he-info-section {
-      background: #fff;
-      border-top: 1px solid var(--he-line);
-      padding: 55px 20px;
+    .he-section-info {
+      margin-top:25px;
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+    }
+
+    .he-info {
+      background:var(--mint);
+      padding:55px 0;
     }
 
     .he-info-inner {
-      max-width: 900px;
-      margin: auto;
+      max-width:850px;
+      margin:auto;
+      text-align:center;
     }
 
-    .he-info-inner h2 {
-      color: var(--he-navy);
-      font: 700 27px "Playfair Display", serif;
-      margin: 0 0 15px;
+    .he-info h2 {
+      font-family:"Playfair Display",serif;
+      font-size:30px;
+      color:var(--navy);
+      margin:0 0 13px;
     }
 
-    .he-info-inner p {
-      color: var(--he-muted);
-      font-size: 13px;
-      line-height: 1.9;
-      margin: 0 0 14px;
-    }
-
-    .he-notice {
-      background: var(--he-mint);
-      border-left: 3px solid var(--he-teal);
-      color: #486175;
-      padding: 17px 20px;
-      font-size: 12px;
-      line-height: 1.8;
-      margin-top: 25px;
+    .he-info p {
+      color:#536879;
+      font-size:14px;
+      margin:0;
     }
 
     .he-contact {
-      background: var(--he-navy);
-      color: #fff;
-      padding: 38px 20px;
-    }
-
-    .he-contact-inner {
-      max-width: 1160px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 25px;
-      flex-wrap: wrap;
+      background:#fff;
+      padding:55px 0;
+      text-align:center;
     }
 
     .he-contact h2 {
-      font: 700 25px "Playfair Display", serif;
-      margin: 0 0 8px;
+      font-family:"Playfair Display",serif;
+      color:var(--navy);
+      font-size:29px;
+      margin:0 0 10px;
     }
 
     .he-contact p {
-      color: #c2d0d9;
-      font-size: 12px;
-      line-height: 1.7;
-      margin: 0;
+      color:var(--muted);
+      font-size:14px;
+      margin:0 0 20px;
     }
 
-    .he-contact a {
-      display: inline-block;
-      background: var(--he-teal);
-      color: #fff;
-      padding: 14px 19px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 700;
+    .he-contact-link {
+      display:inline-block;
+      background:var(--teal);
+      color:#fff;
+      border-radius:5px;
+      padding:12px 22px;
+      font-size:13px;
+      font-weight:700;
     }
 
     .he-footer {
-      background: #0b1c2c;
-      color: #b9c7d0;
-      padding: 23px 20px;
-      font-size: 11px;
+      background:var(--navy);
+      color:#d7e2e9;
+      padding:35px 0 20px;
     }
 
     .he-footer-inner {
-      max-width: 1160px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      flex-wrap: wrap;
+      display:flex;
+      justify-content:space-between;
+      gap:25px;
+      flex-wrap:wrap;
+      align-items:center;
     }
 
-    .he-footer a {
-      color: #b9c7d0;
+    .he-footer strong {
+      font-family:"Playfair Display",serif;
+      font-size:18px;
+      color:#fff;
     }
 
-    @media (max-width: 850px) {
-      .he-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .he-nav {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .he-nav-links {
-        gap: 15px;
-      }
+    .he-footer-links {
+      display:flex;
+      gap:18px;
+      flex-wrap:wrap;
+      font-size:12px;
     }
 
-    @media (max-width: 560px) {
-      .he-topline-inner {
-        flex-direction: column;
-        gap: 5px;
-      }
+    .he-footer-links a:hover { color:#a9d8d4; }
 
-      .he-nav {
-        min-height: auto;
-      }
+    .he-copyright {
+      border-top:1px solid rgba(255,255,255,.14);
+      margin-top:24px;
+      padding-top:17px;
+      color:#aebfca;
+      font-size:11px;
+      text-align:center;
+    }
 
-      .he-nav-links {
-        width: 100%;
-        gap: 12px 17px;
-      }
+    @media(max-width:850px) {
+      .he-links { gap:12px; }
+      .he-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .he-section-heading { align-items:flex-start; flex-direction:column; }
+      .he-search { width:100%; }
+    }
 
-      .he-nav-links a {
-        font-size: 11px;
-      }
-
-      .he-hero {
-        padding: 55px 20px;
-      }
-
-      .he-main {
-        padding: 45px 16px 60px;
-      }
-
-      .he-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .he-card-image,
-      .he-card-placeholder {
-        height: 210px;
-      }
-
-      .he-section-heading h2 {
-        font-size: 27px;
-      }
+    @media(max-width:600px) {
+      .he-container { width:min(100% - 30px,1160px); }
+      .he-nav { min-height:68px; }
+      .he-links { gap:10px; font-size:11px; }
+      .he-links a:not(.he-nav-cta) { display:none; }
+      .he-nav-cta { padding:9px 11px; }
+      .he-hero { padding:55px 0; }
+      .he-section { padding:48px 0; }
+      .he-grid { grid-template-columns:1fr; }
+      .he-card-image,.he-card-placeholder { height:210px; }
+      .he-footer-inner { flex-direction:column; align-items:flex-start; }
     }
   </style>
 </head>
@@ -557,138 +483,147 @@
 <body>
 
   <div class="he-topline">
-    <div class="he-topline-inner">
-      <span>Dr. Hina Murtaza · Rawalpindi, Pakistan</span>
-      <a href="mailto:drhinajanjua@gmail.com">drhinajanjua@gmail.com</a>
+    <div class="he-container he-topline-inner">
+      <span>Dr. Hina Murtaza | Consultant General & Laparoscopic Surgeon</span>
+      <span>Rawalpindi, Pakistan</span>
     </div>
   </div>
 
   <header class="he-header">
-    <nav class="he-nav" aria-label="Main navigation">
-
+    <div class="he-container he-nav">
       <a class="he-brand" href="index.html">
-        <span class="he-brand-mark">HM</span>
-        <span>
-          <strong>Dr. Hina Murtaza</strong>
-          <small>GENERAL & LAPAROSCOPIC SURGEON</small>
-        </span>
+        <strong>Dr. Hina Murtaza</strong>
+        <span>General & Laparoscopic Surgeon</span>
       </a>
 
-      <div class="he-nav-links">
+      <nav class="he-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
-        <a href="health-education.html">Health Education</a>
+        <a href="health-education.html">Health &amp; Education</a>
         <a href="track-appointment.html">Track Appointment</a>
-        <a href="appointment.html" class="he-nav-cta">Book Appointment</a>
-      </div>
-
-    </nav>
+        <a class="he-nav-cta" href="appointment.html">Book Appointment</a>
+      </nav>
+    </div>
   </header>
 
-  <section class="he-hero">
-    <div class="he-hero-decoration"></div>
-    <div class="he-hero-inner">
-      <p class="he-eyebrow">PATIENT EDUCATION & AWARENESS</p>
-      <h1>Health & Education</h1>
-      <p>
-        Explore informative health articles and educational resources
-        shared through Dr. Hina Murtaza's professional portfolio.
-        Learn about general health topics, surgical care and patient
-        awareness through clear, accessible information.
-      </p>
-    </div>
-  </section>
-
   <main>
+    <section class="he-hero">
+      <div class="he-container">
+        <div class="he-eyebrow">Patient Resources</div>
+        <h1>Health &amp; Education</h1>
+        <p>
+          Explore health information, patient guidance and educational
+          resources shared by Dr. Hina Murtaza. Browse the two categories
+          below to find relevant articles and information.
+        </p>
 
-    <section class="he-main">
-
-      <div class="he-section-heading">
-        <div>
-          <p class="he-eyebrow">LATEST ARTICLES</p>
-          <h2>Health information & insights</h2>
-          <p>
-            Browse published educational articles. Select any article
-            to read its complete content.
-          </p>
+        <div class="he-shortcuts">
+          <a href="#health">Explore Health</a>
+          <a href="#education">Explore Education</a>
         </div>
+      </div>
+    </section>
 
-        <div class="he-search-wrap">
-          <label for="articleSearch">Search articles</label>
+    <!-- HEALTH SECTION -->
+    <section class="he-section" id="health">
+      <div class="he-container">
+        <div class="he-section-heading">
+          <div>
+            <div class="he-eyebrow" style="color:var(--teal)">Health Resources</div>
+            <h2>Health</h2>
+            <p>Health information and patient-focused guidance.</p>
+          </div>
+
           <input
-            id="articleSearch"
             class="he-search"
+            id="healthSearch"
             type="search"
-            placeholder="Search by article title..."
-            autocomplete="off"
+            placeholder="Search health articles..."
+            aria-label="Search health articles"
           >
         </div>
-      </div>
 
-      <p class="he-results-info" id="resultsInfo" aria-live="polite">
-        Loading articles...
-      </p>
-
-      <div class="he-grid" id="articlesGrid">
-        <div class="he-state">
-          Loading published health education articles...
+        <div class="he-grid" id="healthArticlesGrid">
+          <div class="he-status">Loading health articles...</div>
         </div>
-      </div>
 
-      <nav class="he-pagination" id="pagination" aria-label="Article pages"></nav>
-
-    </section>
-
-    <section class="he-info-section">
-      <div class="he-info-inner">
-        <p class="he-eyebrow">ABOUT THIS SECTION</p>
-        <h2>Reliable information for better health awareness</h2>
-
-        <p>
-          The Health & Education section is intended to make general
-          health information easier to understand. Articles may cover
-          surgical conditions, treatment awareness, preparation for
-          consultations, recovery information and other educational topics.
-        </p>
-
-        <p>
-          Information published here is educational in nature. It should
-          not be used to diagnose a condition, choose a treatment or
-          replace an individual consultation with a qualified healthcare
-          professional.
-        </p>
-
-        <div class="he-notice">
-          <strong>Medical information notice:</strong>
-          If you have severe, sudden or worsening symptoms, seek
-          appropriate medical attention. For personal medical advice,
-          consult a qualified healthcare professional.
-        </div>
+        <div class="he-pagination" id="healthPagination"></div>
+        <div class="he-section-info" id="healthInfo"></div>
       </div>
     </section>
 
+    <!-- EDUCATION SECTION -->
+    <section class="he-section" id="education">
+      <div class="he-container">
+        <div class="he-section-heading">
+          <div>
+            <div class="he-eyebrow" style="color:var(--teal)">Learning Resources</div>
+            <h2>Education</h2>
+            <p>Educational articles and information for patients and readers.</p>
+          </div>
+
+          <input
+            class="he-search"
+            id="educationSearch"
+            type="search"
+            placeholder="Search educational articles..."
+            aria-label="Search educational articles"
+          >
+        </div>
+
+        <div class="he-grid" id="educationArticlesGrid">
+          <div class="he-status">Loading educational articles...</div>
+        </div>
+
+        <div class="he-pagination" id="educationPagination"></div>
+        <div class="he-section-info" id="educationInfo"></div>
+      </div>
+    </section>
+
+    <section class="he-info">
+      <div class="he-container he-info-inner">
+        <h2>Reliable Information Matters</h2>
+        <p>
+          The information shared on this page is intended for general
+          educational purposes. It should not replace an individual
+          consultation, examination or medical advice from a qualified
+          healthcare professional.
+        </p>
+      </div>
+    </section>
+
+    <section class="he-contact">
+      <div class="he-container">
+        <h2>Need a Consultation?</h2>
+        <p>
+          For appointment requests and consultation-related questions,
+          please use the appointment page.
+        </p>
+        <a class="he-contact-link" href="appointment.html">Book an Appointment</a>
+      </div>
+    </section>
   </main>
 
-  <section class="he-contact">
-    <div class="he-contact-inner">
-      <div>
-        <h2>Need to request a consultation?</h2>
-        <p>Submit an appointment request for review and confirmation.</p>
+  <footer class="he-footer">
+    <div class="he-container">
+      <div class="he-footer-inner">
+        <div>
+          <strong>Dr. Hina Murtaza</strong>
+          <div style="font-size:12px;margin-top:5px">
+            Consultant General &amp; Laparoscopic Surgeon
+          </div>
+        </div>
+
+        <div class="he-footer-links">
+          <a href="index.html">Home</a>
+          <a href="health-education.html">Health &amp; Education</a>
+          <a href="appointment.html">Book Appointment</a>
+          <a href="track-appointment.html">Track Appointment</a>
+        </div>
       </div>
 
-      <a href="appointment.html">Book an Appointment ↗</a>
-    </div>
-  </section>
-
-  <footer class="he-footer">
-    <div class="he-footer-inner">
-      <span>
+      <div class="he-copyright">
         © <span id="currentYear"></span> Dr. Hina Murtaza. All rights reserved.
-      </span>
-      <span>
-        <a href="index.html">Home</a> ·
-        <a href="appointment.html">Appointments</a> ·
-        <a href="mailto:drhinajanjua@gmail.com">Contact</a>
-      </span>
+      </div>
     </div>
   </footer>
 
@@ -699,302 +634,267 @@
     (() => {
       "use strict";
 
-      const grid = document.getElementById("articlesGrid");
-      const searchInput = document.getElementById("articleSearch");
-      const resultsInfo = document.getElementById("resultsInfo");
-      const pagination = document.getElementById("pagination");
+      const PAGE_SIZE = 6;
 
-      document.getElementById("currentYear").textContent =
-        new Date().getFullYear();
-
-      const PAGE_SIZE = 9;
-
-      let allArticles = [];
-      let currentPage = 1;
-
-      const configReady =
-        window.SUPABASE_URL &&
-        window.SUPABASE_ANON_KEY &&
-        window.supabase;
-
-      const db = configReady
-        ? window.supabase.createClient(
-            window.SUPABASE_URL,
-            window.SUPABASE_ANON_KEY
-          )
-        : null;
-
-      function escapeHTML(value = "") {
-        return String(value).replace(/[&<>"']/g, char => ({
+      const escapeHTML = (value) => {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
           "&": "&amp;",
           "<": "&lt;",
           ">": "&gt;",
           '"': "&quot;",
-          "'": "&#39;"
+          "'": "&#039;"
         })[char]);
-      }
+      };
 
-      function safeImageUrl(value) {
+      const safeImageUrl = (value) => {
         if (!value) return "";
 
         try {
-          const url = new URL(value, window.location.origin);
+          const url = new URL(value, window.location.href);
 
-          if (!["https:", "http:"].includes(url.protocol)) {
-            return "";
+          if (url.protocol === "https:" || url.protocol === "http:") {
+            return url.href;
           }
+        } catch (_) {}
 
-          return url.href;
-        } catch {
-          return "";
-        }
-      }
+        return "";
+      };
 
-      function createSlug(value = "") {
-        return String(value)
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-$/g, "");
-      }
-
-      function articleUrl(item) {
-        const params = new URLSearchParams();
-        const slug = item.slug || createSlug(item.title);
-
-        if (slug) params.set("slug", slug);
-        if (item.id) params.set("id", item.id);
-
-        return "article.html?" + params.toString();
-      }
-
-      function formatDate(value) {
-        if (!value) return "Health Education";
+      const formatDate = (value) => {
+        if (!value) return "";
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-          return "Health Education";
+        if (Number.isNaN(date.getTime())) return "";
+
+        return date.toLocaleDateString("en", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      };
+
+      const createArticleUrl = (article) => {
+        const params = new URLSearchParams();
+
+        if (article.slug) {
+          params.set("slug", article.slug);
         }
 
-        return date.toLocaleDateString("en-PK", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
+        if (article.id) {
+          params.set("id", article.id);
+        }
+
+        return "article.html?" + params.toString();
+      };
+
+      const sections = {
+        health: {
+          type: "health",
+          grid: document.getElementById("healthArticlesGrid"),
+          search: document.getElementById("healthSearch"),
+          pagination: document.getElementById("healthPagination"),
+          info: document.getElementById("healthInfo"),
+          items: [],
+          page: 1
+        },
+
+        education: {
+          type: "education",
+          grid: document.getElementById("educationArticlesGrid"),
+          search: document.getElementById("educationSearch"),
+          pagination: document.getElementById("educationPagination"),
+          info: document.getElementById("educationInfo"),
+          items: [],
+          page: 1
+        }
+      };
+
+      function getFilteredItems(section) {
+        const searchTerm = section.search.value.trim().toLowerCase();
+
+        if (!searchTerm) return section.items;
+
+        return section.items.filter((item) => {
+          const searchableText = [
+            item.title,
+            item.excerpt
+          ].join(" ").toLowerCase();
+
+          return searchableText.includes(searchTerm);
         });
       }
 
-      function createCard(item) {
-        const title = escapeHTML(item.title || "Health Education Article");
-        const excerpt = escapeHTML(
-          item.excerpt || "Read this educational article for more information."
-        );
+      function renderCard(item, type) {
+        const title = escapeHTML(item.title || "Untitled article");
+        const excerpt = escapeHTML(item.excerpt || "Read this article for more information.");
+        const date = escapeHTML(formatDate(item.created_at));
+        const image = safeImageUrl(item.image_url);
+        const articleUrl = createArticleUrl(item);
+        const label = type === "health" ? "Health" : "Education";
 
-        const imageUrl = safeImageUrl(item.image_url);
-
-        const image = imageUrl
-          ? `
-            <img
-              class="he-card-image"
-              src="${escapeHTML(imageUrl)}"
-              alt="${title}"
-              loading="lazy"
-            >
-          `
-          : `
-            <div class="he-card-placeholder" aria-hidden="true">HM</div>
-          `;
+        const imageMarkup = image
+          ? `<img class="he-card-image" src="${escapeHTML(image)}" alt="${title}" loading="lazy">`
+          : `<div class="he-card-placeholder" aria-hidden="true">+</div>`;
 
         return `
           <article class="he-card">
-            ${image}
-
-            <div class="he-card-body">
-              <div class="he-card-date">
-                ${escapeHTML(formatDate(item.created_at))}
-              </div>
-
+            ${imageMarkup}
+            <div class="he-card-content">
+              <div class="he-card-label">${label}</div>
               <h3>${title}</h3>
-
               <p>${excerpt}</p>
-
-              <a class="he-read-link" href="${escapeHTML(articleUrl(item))}">
-                Read Full Article →
-              </a>
+              <div class="he-card-bottom">
+                <span class="he-date">${date}</span>
+                <a class="he-read" href="${escapeHTML(articleUrl)}">Read Article →</a>
+              </div>
             </div>
           </article>
         `;
       }
 
-      function getFilteredArticles() {
-        const query = searchInput.value.trim().toLowerCase();
-
-        if (!query) return allArticles;
-
-        return allArticles.filter(item => {
-          const title = String(item.title || "").toLowerCase();
-          const excerpt = String(item.excerpt || "").toLowerCase();
-
-          return title.includes(query) || excerpt.includes(query);
-        });
-      }
-
-      function renderPagination(totalPages) {
-        pagination.innerHTML = "";
+      function renderPagination(section, totalPages) {
+        section.pagination.innerHTML = "";
 
         if (totalPages <= 1) return;
 
         const previous = document.createElement("button");
-        previous.type = "button";
         previous.className = "he-page-btn";
-        previous.textContent = "←";
-        previous.setAttribute("aria-label", "Previous page");
-        previous.disabled = currentPage === 1;
+        previous.type = "button";
+        previous.textContent = "Previous";
+        previous.disabled = section.page <= 1;
 
         previous.addEventListener("click", () => {
-          if (currentPage > 1) {
-            currentPage--;
-            renderArticles();
-            window.scrollTo({ top: 350, behavior: "smooth" });
+          if (section.page > 1) {
+            section.page--;
+            renderSection(section);
           }
         });
 
-        pagination.appendChild(previous);
+        section.pagination.appendChild(previous);
 
         for (let page = 1; page <= totalPages; page++) {
           const button = document.createElement("button");
 
+          button.className = "he-page-btn" + (page === section.page ? " active" : "");
           button.type = "button";
-          button.className =
-            "he-page-btn" + (page === currentPage ? " active" : "");
-
           button.textContent = String(page);
-
-          if (page === currentPage) {
-            button.setAttribute("aria-current", "page");
-          }
+          button.setAttribute("aria-label", "Page " + page);
+          button.setAttribute("aria-current", page === section.page ? "page" : "false");
 
           button.addEventListener("click", () => {
-            currentPage = page;
-            renderArticles();
-            window.scrollTo({ top: 350, behavior: "smooth" });
+            section.page = page;
+            renderSection(section);
           });
 
-          pagination.appendChild(button);
+          section.pagination.appendChild(button);
         }
 
         const next = document.createElement("button");
-        next.type = "button";
         next.className = "he-page-btn";
-        next.textContent = "→";
-        next.setAttribute("aria-label", "Next page");
-        next.disabled = currentPage === totalPages;
+        next.type = "button";
+        next.textContent = "Next";
+        next.disabled = section.page >= totalPages;
 
         next.addEventListener("click", () => {
-          if (currentPage < totalPages) {
-            currentPage++;
-            renderArticles();
-            window.scrollTo({ top: 350, behavior: "smooth" });
+          if (section.page < totalPages) {
+            section.page++;
+            renderSection(section);
           }
         });
 
-        pagination.appendChild(next);
+        section.pagination.appendChild(next);
       }
 
-      function renderArticles() {
-        const filtered = getFilteredArticles();
-        const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+      function renderSection(section) {
+        const filteredItems = getFilteredItems(section);
+        const totalPages = Math.ceil(filteredItems.length / PAGE_SIZE);
 
-        if (currentPage > totalPages && totalPages > 0) {
-          currentPage = totalPages;
+        if (totalPages > 0 && section.page > totalPages) {
+          section.page = totalPages;
         }
 
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const visible = filtered.slice(start, start + PAGE_SIZE);
+        if (totalPages === 0) {
+          section.page = 1;
+        }
 
-        if (filtered.length === 0) {
-          grid.innerHTML = `
-            <div class="he-state">
-              <strong>No articles found</strong>
-              Try another search term or check again later for new articles.
+        const start = (section.page - 1) * PAGE_SIZE;
+        const visibleItems = filteredItems.slice(start, start + PAGE_SIZE);
+
+        if (!visibleItems.length) {
+          section.grid.innerHTML = `
+            <div class="he-status">
+              ${section.items.length
+                ? "No articles match your search."
+                : "No published articles are available in this section yet."}
             </div>
           `;
-
-          resultsInfo.textContent = "No matching articles.";
-          pagination.innerHTML = "";
-          return;
+        } else {
+          section.grid.innerHTML = visibleItems
+            .map((item) => renderCard(item, section.type))
+            .join("");
         }
 
-        grid.innerHTML = visible.map(createCard).join("");
+        renderPagination(section, totalPages);
 
-        resultsInfo.textContent =
-          `Showing ${start + 1}–${start + visible.length} of ${filtered.length} articles`;
-
-        renderPagination(totalPages);
+        section.info.textContent = filteredItems.length
+          ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filteredItems.length)} of ${filteredItems.length} articles`
+          : "";
       }
 
-      async function loadArticles() {
-        if (!db) {
-          grid.innerHTML = `
-            <div class="he-state">
-              <strong>Articles are temporarily unavailable</strong>
-              Website configuration could not be loaded. Please try again later.
-            </div>
-          `;
-
-          resultsInfo.textContent = "Unable to load articles.";
-          return;
-        }
+      async function loadSection(section) {
+        section.grid.innerHTML = '<div class="he-status">Loading articles...</div>';
 
         try {
+          if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+            throw new Error("Supabase configuration was not found. Please check config.js.");
+          }
+
+          const db = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_ANON_KEY
+          );
+
           const { data, error } = await db
             .from("content_items")
             .select("id,type,title,excerpt,image_url,created_at,slug")
-            .eq("type", "blog")
+            .eq("type", section.type)
             .eq("is_published", true)
             .order("created_at", { ascending: false })
             .limit(100);
 
           if (error) throw error;
 
-          allArticles = data || [];
-          currentPage = 1;
-
-          if (allArticles.length === 0) {
-            grid.innerHTML = `
-              <div class="he-state">
-                <strong>Articles are coming soon</strong>
-                Health education articles will appear here when published.
-              </div>
-            `;
-
-            resultsInfo.textContent = "No published articles yet.";
-            pagination.innerHTML = "";
-            return;
-          }
-
-          renderArticles();
+          section.items = Array.isArray(data) ? data : [];
+          section.page = 1;
+          renderSection(section);
 
         } catch (error) {
-          console.error("Health education loading error:", error);
+          console.error("Unable to load " + section.type + " content:", error);
 
-          grid.innerHTML = `
-            <div class="he-state">
-              <strong>Unable to load articles</strong>
-              Please refresh this page or try again later.
+          section.grid.innerHTML = `
+            <div class="he-status">
+              Articles could not be loaded right now. Please refresh the page later.
             </div>
           `;
 
-          resultsInfo.textContent = "There was a problem loading articles.";
+          section.pagination.innerHTML = "";
+          section.info.textContent = "";
         }
       }
 
-      searchInput.addEventListener("input", () => {
-        currentPage = 1;
-        renderArticles();
+      Object.values(sections).forEach((section) => {
+        section.search.addEventListener("input", () => {
+          section.page = 1;
+          renderSection(section);
+        });
       });
 
-      loadArticles();
+      document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+
+      loadSection(sections.health);
+      loadSection(sections.education);
     })();
   </script>
 
