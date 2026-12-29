@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,6 +117,51 @@
       display: block;
       background: #fff0ef;
       color: #a52f2f;
+    }
+
+    .tracking-result {
+      margin-top: 15px;
+      padding: 17px;
+      background: #fff;
+      border: 1px solid #cfe5d8;
+      border-radius: 6px;
+    }
+
+    .tracking-code {
+      display: block;
+      margin: 12px 0;
+      padding: 13px 10px;
+      background: #f1f5f8;
+      border: 1px dashed #3d9b98;
+      border-radius: 5px;
+      color: #10243a;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-align: center;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    .tracking-copy {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 5px;
+      background: #10243a;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tracking-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #247f7b;
+      font-weight: 700;
+      text-decoration: underline;
     }
 
     .appointment-notice {
@@ -284,8 +329,62 @@
       let db = null;
 
       function showMessage(message, type) {
+        feedback.replaceChildren();
         feedback.textContent = message;
         feedback.className = "appointment-message " + type;
+      }
+
+      function showSuccess(trackingCode) {
+        feedback.replaceChildren();
+        feedback.className = "appointment-message success";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "Appointment request submitted successfully!";
+
+        const description = document.createElement("p");
+        description.textContent =
+          "Your appointment is pending review. Please save your tracking code below. You will need this code and your phone number to check your appointment status.";
+
+        const codeLabel = document.createElement("p");
+        codeLabel.textContent = "Your appointment tracking code:";
+
+        const codeElement = document.createElement("span");
+        codeElement.className = "tracking-code";
+        codeElement.textContent = trackingCode;
+
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "tracking-copy";
+        copyButton.textContent = "Copy Tracking Code";
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(trackingCode);
+            copyButton.textContent = "Code Copied!";
+          } catch {
+            copyButton.textContent =
+              "Please select and copy the code manually.";
+          }
+        });
+
+        const warning = document.createElement("p");
+        warning.textContent =
+          "Important: This code will only be shown once. Keep it somewhere safe.";
+
+        const trackingLink = document.createElement("a");
+        trackingLink.className = "tracking-link";
+        trackingLink.href = "track-appointment.html";
+        trackingLink.textContent = "Track Your Appointment →";
+
+        feedback.append(
+          heading,
+          description,
+          codeLabel,
+          codeElement,
+          copyButton,
+          warning,
+          trackingLink
+        );
       }
 
       try {
@@ -359,56 +458,46 @@
         submitButton.textContent = "Submitting Request...";
 
         try {
-          const appointmentData = {
-            patient_name: patientName,
-            phone: phone,
-            email: email,
-            preferred_date: preferredDate,
-            preferred_time: preferredTime,
-            appointment_type: appointmentType,
-            message: patientMessage
-
-            // Do not send status here.
-            // Supabase database default automatically sets status = pending.
-          };
-
-          const { data, error } = await db
-            .from("appointments")
-            .insert(appointmentData)
-            .select("id")
-            .single();
+          const { data, error } = await db.rpc(
+            "submit_appointment_request",
+            {
+              p_patient_name: patientName,
+              p_phone: phone,
+              p_email: email,
+              p_preferred_date: preferredDate,
+              p_preferred_time: preferredTime,
+              p_appointment_type: appointmentType,
+              p_message: patientMessage
+            }
+          );
 
           if (error) {
-            console.error("Supabase appointment error:", error);
+            console.error("Appointment submission error:", error);
             throw error;
           }
 
-          if (!data || !data.id) {
-            throw new Error("Request was not confirmed by the database.");
+          const result = Array.isArray(data) ? data[0] : data;
+
+          if (!result || !result.appointment_id || !result.tracking_code) {
+            throw new Error(
+              "The appointment response was incomplete. Please contact the clinic before submitting again."
+            );
           }
 
           form.reset();
           dateInput.min = getLocalDate();
 
-          showMessage(
-            "Your appointment request has been submitted successfully. " +
-            "It is pending review. The administration will contact you " +
-            "after checking availability.",
-            "success"
-          );
+          showSuccess(result.tracking_code);
 
         } catch (error) {
           console.error("Appointment submission error:", error);
 
-          const details = [
-            error.message || "Unknown database error",
-            error.code ? "Error code: " + error.code : "",
-            error.details || "",
-            error.hint || ""
-          ].filter(Boolean).join(" | ");
+          const message =
+            error.message || "Unknown database error";
 
           showMessage(
-            "Submission failed: " + details,
+            "Submission failed: " + message +
+            " Please try again or contact the clinic.",
             "error"
           );
 
@@ -423,3 +512,4 @@
 
 </body>
 </html>
+```
