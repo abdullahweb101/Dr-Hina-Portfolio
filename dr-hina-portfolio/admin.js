@@ -93,18 +93,18 @@
   }
 
   function contentTypeLabel(type) {
-    const labels = {
-      update: "News / Update",
-      case: "Case Study",
-      blog: "Article / Blog",
-      gallery: "Gallery",
-      health: "Health",
-      education: "Education"
-    };
+  const labels = {
+    update: "News / Update",
+    case: "Case Study",
+    blog: "Article / Blog",
+    gallery: "Gallery",
+    health: "Health",
+    education: "Education",
+    service: "Detailed Service"
+  };
 
-    return labels[type] || "Content";
-  }
-
+  return labels[type] || "Content";
+}
   function cleanHTML(html) {
     if (window.DOMPurify) {
       return window.DOMPurify.sanitize(html, {
