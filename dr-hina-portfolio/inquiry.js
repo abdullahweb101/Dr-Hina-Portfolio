@@ -2,6 +2,7 @@
 /* =====================================================
    DR HINA PORTFOLIO
    HOMEPAGE INQUIRY + CLINIC LOCATION
+   COMPLETE VERSION WITH ERROR DETAILS
    ===================================================== */
 
 (() => {
@@ -26,11 +27,10 @@
     const contact = document.querySelector("#contact");
 
     if (!contact) {
-      console.error("Homepage contact section not found.");
+      console.error("Homepage contact section #contact not found.");
       return;
     }
 
-    // Prevent duplicate rendering.
     if (document.querySelector("#patientInquirySection")) return;
 
     /* ---------- STYLES ---------- */
@@ -128,6 +128,7 @@
         font-size: 12px;
         margin-top: 12px;
         color: #247a59;
+        overflow-wrap: anywhere;
       }
 
       .inquiry-message.error {
@@ -201,7 +202,7 @@
 
     document.head.appendChild(style);
 
-    /* ---------- HOMEPAGE SECTIONS ---------- */
+    /* ---------- CREATE HOMEPAGE SECTIONS ---------- */
 
     const section = document.createElement("section");
 
@@ -360,6 +361,7 @@
 
     if (nav && !nav.querySelector('[href="#patientInquirySection"]')) {
       const link = document.createElement("a");
+
       link.href = "#patientInquirySection";
       link.textContent = "Enquiry";
 
@@ -375,8 +377,11 @@
     /* ---------- LOAD CLINIC SETTINGS ---------- */
 
     async function loadClinicSettings() {
-      const status = document.querySelector("#clinicLocationStatus");
-      const details = document.querySelector("#clinicPublicDetails");
+      const status =
+        document.querySelector("#clinicLocationStatus");
+
+      const details =
+        document.querySelector("#clinicPublicDetails");
 
       try {
         const { data, error } = await db
@@ -424,7 +429,6 @@
           content.textContent = value;
 
           item.append(heading, content);
-
           details.insertBefore(item, status);
         });
 
@@ -464,6 +468,7 @@
 
             if (url.protocol === "https:" || url.protocol === "http:") {
               const mapLink = document.createElement("a");
+
               mapLink.className = "clinic-map-link";
               mapLink.href = url.href;
               mapLink.target = "_blank";
@@ -477,28 +482,29 @@
           }
         }
 
-        if (
-          data.location_enabled &&
-          (data.address || data.maps_url)
-        ) {
-          status.textContent = "Clinic location details are published.";
-        } else {
-          status.textContent =
-            "Detailed clinic location will be published by the administrator.";
-        }
+        status.textContent =
+          data.location_enabled
+            ? "Clinic location details are published."
+            : "Detailed clinic location will be published by the administrator.";
 
       } catch (error) {
-        console.error("Clinic settings error:", error);
+        console.error("CLINIC SETTINGS ERROR:", error);
+
         status.textContent =
-          "Clinic details are temporarily unavailable. Please contact the clinic directly.";
+          "Clinic details are temporarily unavailable.";
       }
     }
 
-    /* ---------- SUBMIT PATIENT INQUIRY ---------- */
+    /* ---------- SUBMIT INQUIRY ---------- */
 
-    const form = document.querySelector("#patientInquiryForm");
-    const button = document.querySelector("#inquirySubmit");
-    const feedback = document.querySelector("#inquiryFeedback");
+    const form =
+      document.querySelector("#patientInquiryForm");
+
+    const button =
+      document.querySelector("#inquirySubmit");
+
+    const feedback =
+      document.querySelector("#inquiryFeedback");
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -507,7 +513,9 @@
       feedback.classList.remove("error");
 
       if (document.querySelector("#inquiryWebsite").value.trim()) {
-        feedback.textContent = "Unable to submit this enquiry.";
+        feedback.textContent =
+          "Unable to submit this enquiry.";
+
         feedback.classList.add("error");
         return;
       }
@@ -528,15 +536,23 @@
         document.querySelector("#inquiryMessage").value.trim();
 
       if (!patientName || !phone || !message) {
-        feedback.textContent = "Please complete all required fields.";
+        feedback.textContent =
+          "Please complete all required fields.";
+
         feedback.classList.add("error");
         return;
       }
 
-      if (patientName.length > 100 || phone.length > 25 ||
-          email.length > 150 || subject.length > 150 ||
-          message.length > 2000) {
-        feedback.textContent = "Please check the length of your information.";
+      if (
+        patientName.length > 100 ||
+        phone.length > 25 ||
+        email.length > 150 ||
+        subject.length > 150 ||
+        message.length > 2000
+      ) {
+        feedback.textContent =
+          "Please check the length of your information.";
+
         feedback.classList.add("error");
         return;
       }
@@ -545,17 +561,27 @@
       button.textContent = "Submitting...";
 
       try {
-        const { error } = await db
+        const { data, error } = await db
           .from("patient_inquiries")
           .insert({
             patient_name: patientName,
-            phone,
+            phone: phone,
             email: email || null,
             subject: subject || null,
-            message
-          });
+            message: message,
+            status: "new"
+          })
+          .select("id")
+          .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error("SUPABASE INSERT ERROR:", error);
+          throw error;
+        }
+
+        if (!data || !data.id) {
+          throw new Error("The enquiry could not be confirmed.");
+        }
 
         feedback.textContent =
           "Your enquiry has been submitted successfully. The clinic will review your message.";
@@ -563,11 +589,19 @@
         form.reset();
 
       } catch (error) {
-        console.error("Inquiry submission error:", error);
+        console.error("INQUIRY ERROR DETAILS:", error);
 
-        feedback.textContent =
-          "We could not submit your enquiry. Please try again or contact the clinic directly.";
+        let errorText =
+          error.message ||
+          error.details ||
+          error.hint ||
+          "Unknown database error";
 
+        if (error.code) {
+          errorText += " (Code: " + error.code + ")";
+        }
+
+        feedback.textContent = "Submission failed: " + errorText;
         feedback.classList.add("error");
 
       } finally {
@@ -580,7 +614,9 @@
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
+    document.addEventListener("DOMContentLoaded", start, {
+      once: true
+    });
   } else {
     start();
   }
