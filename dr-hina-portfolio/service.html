@@ -1,0 +1,378 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Surgical Service | Dr. Hina Murtaza</title>
+  <meta name="description" content="Read detailed surgical service information from Dr. Hina Murtaza in Rawalpindi, Pakistan.">
+  <meta name="robots" content="index, follow">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .service-detail-page {
+      min-height: 70vh;
+      padding: 65px 20px 90px;
+      background: var(--soft, #f5f8fa);
+    }
+
+    .service-detail-container {
+      width: min(900px, 100%);
+      margin: auto;
+    }
+
+    .service-breadcrumb {
+      margin-bottom: 25px;
+      color: var(--muted, #718096);
+      font-size: 14px;
+    }
+
+    .service-breadcrumb a {
+      color: var(--teal, #3d9b98);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .service-detail-card {
+      padding: clamp(22px, 5vw, 48px);
+      background: var(--paper, #fff);
+      border: 1px solid var(--line, #e2e9ee);
+      border-radius: 16px;
+    }
+
+    .service-detail-eyebrow {
+      display: inline-block;
+      color: var(--teal, #3d9b98);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 13px;
+    }
+
+    .service-detail-card h1 {
+      color: var(--navy, #10243a);
+      font-size: clamp(30px, 5vw, 43px);
+      line-height: 1.25;
+      margin: 0 0 18px;
+    }
+
+    .service-detail-excerpt {
+      color: var(--muted, #718096);
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 25px;
+    }
+
+    .service-featured-image {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 5px 0 30px;
+    }
+
+    .service-body {
+      color: var(--ink, #243447);
+      font-size: 16px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    .service-body h1,
+    .service-body h2,
+    .service-body h3 {
+      color: var(--navy, #10243a);
+      line-height: 1.4;
+      margin-top: 28px;
+    }
+
+    .service-body p {
+      margin: 0 0 18px;
+    }
+
+    .service-body ul,
+    .service-body ol {
+      padding-left: 25px;
+      margin-bottom: 20px;
+    }
+
+    .service-body li {
+      margin-bottom: 8px;
+    }
+
+    .service-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .service-body a {
+      color: var(--teal, #3d9b98);
+    }
+
+    .service-medical-note {
+      margin-top: 32px;
+      padding: 18px 20px;
+      background: var(--mint, #eaf5f3);
+      border-left: 4px solid var(--teal, #3d9b98);
+      border-radius: 8px;
+      color: var(--ink, #243447);
+      line-height: 1.75;
+    }
+
+    .service-appointment-cta {
+      margin-top: 30px;
+      padding: 28px;
+      background: var(--navy, #10243a);
+      color: white;
+      border-radius: 13px;
+      text-align: center;
+    }
+
+    .service-appointment-cta h2 {
+      margin: 0 0 10px;
+    }
+
+    .service-appointment-cta p {
+      color: #d8e5ed;
+      line-height: 1.7;
+    }
+
+    .service-appointment-cta a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 13px 24px;
+      background: var(--teal, #3d9b98);
+      color: white;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .service-error {
+      padding: 40px 25px;
+      background: var(--paper, #fff);
+      border: 1px solid var(--line, #e2e9ee);
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted, #718096);
+      line-height: 1.8;
+    }
+
+    .service-error a {
+      color: var(--teal, #3d9b98);
+      font-weight: 700;
+    }
+
+    @media(max-width: 600px) {
+      .service-detail-page {
+        padding: 42px 15px 65px;
+      }
+
+      .service-appointment-cta {
+        padding: 23px 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="service-detail-page">
+    <div class="service-detail-container">
+
+      <nav class="service-breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        &nbsp; / &nbsp;
+        <a href="services.html">Surgical Services</a>
+        &nbsp; / &nbsp;
+        <span id="breadcrumbTitle">Service Details</span>
+      </nav>
+
+      <div id="serviceContent">
+        <div class="service-error">
+          Loading service information...
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="config.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const container = document.getElementById("serviceContent");
+      const breadcrumb = document.getElementById("breadcrumbTitle");
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function safeImageUrl(value) {
+        try {
+          const url = new URL(value);
+          return ["https:", "http:"].includes(url.protocol)
+            ? url.href
+            : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function showError(text) {
+        container.innerHTML = `
+          <div class="service-error">
+            <h1>Service Information Unavailable</h1>
+            <p>${escapeHTML(text)}</p>
+            <p><a href="services.html">Return to Surgical Services</a></p>
+          </div>
+        `;
+      }
+
+      async function loadService() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const slug = params.get("slug");
+
+          if (!slug) {
+            throw new Error("No service was specified.");
+          }
+
+          if (
+            !window.SUPABASE_URL ||
+            !window.SUPABASE_ANON_KEY ||
+            !window.supabase
+          ) {
+            throw new Error("Website database configuration is unavailable.");
+          }
+
+          const db = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_ANON_KEY
+          );
+
+          const { data, error } = await db
+            .from("content_items")
+            .select("id,title,excerpt,body,slug,image_url,seo_title,seo_description,created_at,updated_at")
+            .eq("type", "service")
+            .eq("slug", slug)
+            .eq("is_published", true)
+            .maybeSingle();
+
+          if (error) throw error;
+
+          if (!data) {
+            throw new Error("This service could not be found or has not been published.");
+          }
+
+          const title = data.title || "Surgical Service";
+          const description = data.seo_description ||
+            data.excerpt ||
+            "Surgical service information from Dr. Hina Murtaza.";
+
+          document.title =
+            (data.seo_title || title) + " | Dr. Hina Murtaza";
+
+          document.querySelector('meta[name="description"]')
+            .setAttribute("content", description);
+
+          breadcrumb.textContent = title;
+
+          const canonical = document.createElement("link");
+          canonical.rel = "canonical";
+          canonical.href = window.location.href;
+          document.head.appendChild(canonical);
+
+          const image = safeImageUrl(data.image_url);
+
+          const bodyHTML = window.DOMPurify
+            ? window.DOMPurify.sanitize(data.body || "", {
+                USE_PROFILES: { html: true }
+              })
+            : escapeHTML(data.body || "");
+
+          container.innerHTML = `
+            <article class="service-detail-card">
+
+              <span class="service-detail-eyebrow">
+                Surgical Service
+              </span>
+
+              <h1>${escapeHTML(title)}</h1>
+
+              ${
+                data.excerpt
+                  ? `<p class="service-detail-excerpt">
+                       ${escapeHTML(data.excerpt)}
+                     </p>`
+                  : ""
+              }
+
+              ${
+                image
+                  ? `<img class="service-featured-image"
+                       src="${escapeHTML(image)}"
+                       alt="${escapeHTML(title)}">`
+                  : ""
+              }
+
+              <div class="service-body">
+                ${bodyHTML}
+              </div>
+
+              <aside class="service-medical-note">
+                <strong>Important patient information:</strong>
+                Information on this page is provided for general
+                educational purposes. It does not replace an individual
+                medical consultation, examination or treatment plan.
+                Please discuss your condition with a qualified doctor.
+              </aside>
+
+            </article>
+
+            <section class="service-appointment-cta">
+              <h2>Need a Surgical Consultation?</h2>
+              <p>
+                Contact the clinic to request an appointment and discuss
+                your individual medical concerns.
+              </p>
+              <a href="appointment.html">
+                Request an Appointment
+              </a>
+            </section>
+          `;
+
+          const canonicalTag = document.querySelector(
+            'link[rel="canonical"]'
+          );
+
+          if (canonicalTag) {
+            canonicalTag.href = window.location.href;
+          }
+
+        } catch (error) {
+          console.error("Service page error:", error);
+          showError(error.message || "Unable to load this service.");
+        }
+      }
+
+      loadService();
+    })();
+  </script>
+
+</body>
+</html>
