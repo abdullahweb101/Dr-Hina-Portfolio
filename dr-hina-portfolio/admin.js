@@ -3,6 +3,7 @@
    DR HINA PORTFOLIO — COMPLETE ADMIN DASHBOARD
    Authentication + Content + Reviews + Appointments
    Patient Inquiries + Clinic Settings + Calendar
+   Health + Education Content Support
    ========================================================= */
 
 (() => {
@@ -89,6 +90,19 @@
       month: "short",
       year: "numeric"
     });
+  }
+
+  function contentTypeLabel(type) {
+    const labels = {
+      update: "News / Update",
+      case: "Case Study",
+      blog: "Article / Blog",
+      gallery: "Gallery",
+      health: "Health",
+      education: "Education"
+    };
+
+    return labels[type] || "Content";
   }
 
   function cleanHTML(html) {
@@ -423,6 +437,7 @@
 
       container.innerHTML = data.map((item) => {
         const status = item.is_published ? "Published" : "Draft";
+        const typeLabel = contentTypeLabel(item.type);
 
         const image = item.image_url
           ? `<p><img src="${escapeHTML(item.image_url)}"
@@ -432,10 +447,11 @@
         return `
           <article class="admin-content-item">
             <h3>${escapeHTML(item.title)}</h3>
+
             <p>${escapeHTML(item.excerpt || "")}</p>
 
             <small class="admin-muted">
-              ${escapeHTML(item.type || "Content")} ·
+              ${escapeHTML(typeLabel)} ·
               ${escapeHTML(status)} ·
               ${escapeHTML(formatDate(item.created_at))}
             </small>
