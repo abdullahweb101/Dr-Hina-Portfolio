@@ -1,7 +1,6 @@
 
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,7 +9,7 @@
 
   <meta
     name="description"
-    content="Medical articles, health information, educational resources and professional updates from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon."
+    content="Medical articles, educational resources, professional updates and selected surgical case information from Dr. Hina Murtaza."
   >
 
   <meta name="robots" content="index,follow">
@@ -20,17 +19,13 @@
   <meta property="og:site_name" content="Dr. Hina Murtaza">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Content | Dr. Hina Murtaza">
+
   <meta
     property="og:description"
-    content="Medical articles, health information and educational resources from Dr. Hina Murtaza."
+    content="Medical articles, educational resources and surgical case information from Dr. Hina Murtaza."
   >
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Dr. Hina Murtaza">
-  <meta
-    name="twitter:description"
-    content="Medical articles and educational resources."
-  >
 
   <link rel="stylesheet" href="styles.css">
 
@@ -91,6 +86,23 @@
       font-size: 18px;
       line-height: 1.8;
       margin: 18px 0 26px;
+    }
+
+    .case-classification {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 25px;
+    }
+
+    .case-classification span {
+      background: #edf7f7;
+      border: 1px solid #d7e9e8;
+      border-radius: 30px;
+      padding: 8px 14px;
+      color: #287f7e;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .detail-cover {
@@ -260,11 +272,6 @@
 
     .related-card a:hover {
       text-decoration: underline;
-    }
-
-    .related-empty {
-      color: #718096;
-      font-size: 14px;
     }
 
     .detail-error {
@@ -504,7 +511,7 @@
         tag.content = content;
       }
 
-      function getSection(type) {
+      function getSection(type, data) {
         switch (type) {
           case "update":
             return {
@@ -512,11 +519,40 @@
               url: "index.html#updates"
             };
 
-          case "case":
+          case "case": {
+            const category = String(
+              data.case_category || ""
+            ).trim();
+
+            const procedure = String(
+              data.procedure_name || ""
+            ).trim();
+
+            if (category && procedure) {
+              return {
+                label: "Surgical Case Study",
+                url:
+                  "case-studies.html?category=" +
+                  encodeURIComponent(category) +
+                  "&procedure=" +
+                  encodeURIComponent(procedure)
+              };
+            }
+
+            if (category) {
+              return {
+                label: "Surgical Case Study",
+                url:
+                  "case-studies.html?category=" +
+                  encodeURIComponent(category)
+              };
+            }
+
             return {
-              label: "Case Study",
-              url: "index.html#cases"
+              label: "Surgical Case Study",
+              url: "case-studies.html"
             };
+          }
 
           case "gallery":
             return {
@@ -527,13 +563,13 @@
           case "health":
             return {
               label: "Health",
-              url: "index.html#health"
+              url: "health-education.html"
             };
 
           case "education":
             return {
               label: "Education",
-              url: "index.html#education"
+              url: "health-education.html"
             };
 
           case "blog":
@@ -602,14 +638,30 @@
 
       async function loadRelatedContent(client, currentItem) {
         try {
-          const { data, error } = await client
+          let query = client
             .from("content_items")
-            .select("id,type,title,excerpt,image_url,created_at,slug")
+            .select(
+              "id,type,title,excerpt,image_url,created_at,slug,case_category,procedure_name"
+            )
             .eq("type", currentItem.type)
             .eq("is_published", true)
             .neq("id", currentItem.id)
-            .order("created_at", { ascending: false })
+            .order("created_at", {
+              ascending: false
+            })
             .limit(3);
+
+          if (
+            currentItem.type === "case" &&
+            currentItem.case_category &&
+            currentItem.procedure_name
+          ) {
+            query = query
+              .eq("case_category", currentItem.case_category)
+              .eq("procedure_name", currentItem.procedure_name);
+          }
+
+          const { data, error } = await query;
 
           if (error) throw error;
 
@@ -633,6 +685,8 @@
 
             const date = formatDate(item.created_at);
 
+            const section = getSection(item.type, item);
+
             return `
               <article class="related-card">
 
@@ -641,7 +695,7 @@
                 <div class="related-card-body">
 
                   <span class="related-card-label">
-                    ${escapeHTML(getSection(item.type).label)}
+                    ${escapeHTML(section.label)}
                   </span>
 
                   <h3>
@@ -673,7 +727,11 @@
           relatedSection.hidden = false;
 
         } catch (error) {
-          console.warn("Related content could not be loaded:", error);
+          console.warn(
+            "Related content could not be loaded:",
+            error
+          );
+
           relatedSection.hidden = true;
         }
       }
@@ -707,12 +765,10 @@
         let query = client
           .from("content_items")
           .select(
-            "id,type,title,excerpt,body,image_url,created_at,slug,seo_title,seo_description"
+            "id,type,title,excerpt,body,image_url,created_at,slug,seo_title,seo_description,case_category,procedure_name"
           )
           .eq("is_published", true);
 
-        // ID is preferred for exact record matching.
-        // Slug is used when ID is not supplied.
         if (id) {
           query = query.eq("id", id);
         } else {
@@ -732,7 +788,7 @@
           data.excerpt ||
           "Professional updates and medical information from Dr. Hina Murtaza.";
 
-        const section = getSection(data.type);
+        const section = getSection(data.type, data);
 
         backLink.href = section.url;
         backLink.textContent = "← Back to " + section.label;
@@ -743,8 +799,6 @@
         updateMeta("description", description);
         updateMeta("author", "Dr. Hina Murtaza");
 
-        // Canonical URL: use the real slug when available.
-        // If no database slug exists, use the record ID.
         const canonicalParams = new URLSearchParams();
 
         if (data.slug) {
@@ -812,18 +866,39 @@
           `
           : "";
 
-        const medicalDisclaimer = data.type === "health"
+        const classification = data.type === "case"
           ? `
-            <div class="medical-disclaimer">
-              <strong>Medical Disclaimer:</strong>
-              This information is provided for general educational
-              purposes only. It does not replace a personal medical
-              consultation, diagnosis or treatment. Please consult
-              a qualified healthcare professional for advice about
-              your individual health concerns.
+            <div class="case-classification">
+              ${
+                data.case_category
+                  ? `<span>${escapeHTML(data.case_category)}</span>`
+                  : ""
+              }
+
+              ${
+                data.procedure_name
+                  ? `<span>${escapeHTML(data.procedure_name)}</span>`
+                  : ""
+              }
             </div>
           `
           : "";
+
+        const medicalDisclaimer =
+          data.type === "health" ||
+          data.type === "education" ||
+          data.type === "case"
+            ? `
+              <div class="medical-disclaimer">
+                <strong>Educational Information:</strong>
+                ${
+                  data.type === "case"
+                    ? "This case summary is shared for educational purposes only. Patient confidentiality must be protected. Individual treatment decisions depend on clinical assessment and the treating healthcare team's judgement."
+                    : "This information is provided for general educational purposes only. It does not replace a personal medical consultation, diagnosis or treatment. Please consult a qualified healthcare professional for advice about your individual health concerns."
+                }
+              </div>
+            `
+            : "";
 
         container.innerHTML = `
           <header>
@@ -840,6 +915,8 @@
               Dr. Hina Murtaza
               ${date ? " · " + escapeHTML(date) : ""}
             </div>
+
+            ${classification}
 
             ${
               data.excerpt
@@ -888,7 +965,6 @@
           imageUrl
         );
 
-        // Load other published content from the same category.
         await loadRelatedContent(client, data);
 
       } catch (error) {
