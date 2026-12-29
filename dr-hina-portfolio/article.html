@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 
@@ -9,10 +10,27 @@
 
   <meta
     name="description"
-    content="Medical updates, case studies and articles from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon."
+    content="Medical articles, health information, educational resources and professional updates from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon."
   >
 
   <meta name="robots" content="index,follow">
+  <meta name="author" content="Dr. Hina Murtaza">
+  <meta name="theme-color" content="#10243a">
+
+  <meta property="og:site_name" content="Dr. Hina Murtaza">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Content | Dr. Hina Murtaza">
+  <meta
+    property="og:description"
+    content="Medical articles, health information and educational resources from Dr. Hina Murtaza."
+  >
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dr. Hina Murtaza">
+  <meta
+    name="twitter:description"
+    content="Medical articles and educational resources."
+  >
 
   <link rel="stylesheet" href="styles.css">
 
@@ -65,6 +83,7 @@
       color: #77838d;
       font-size: 14px;
       margin-bottom: 24px;
+      line-height: 1.7;
     }
 
     .detail-excerpt {
@@ -75,6 +94,7 @@
     }
 
     .detail-cover {
+      display: block;
       width: 100%;
       max-height: 480px;
       object-fit: cover;
@@ -165,6 +185,88 @@
       font-weight: 700;
     }
 
+    .medical-disclaimer {
+      background: #f5f8fa;
+      border-left: 4px solid #c79c58;
+      border-radius: 8px;
+      padding: 15px 18px;
+      margin-top: 25px;
+      color: #596875;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .related-section {
+      margin-top: 45px;
+    }
+
+    .related-heading {
+      color: #142b40;
+      font-size: 25px;
+      margin: 0 0 20px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .related-card {
+      background: #ffffff;
+      border: 1px solid #e1e8e9;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(20, 40, 55, .04);
+    }
+
+    .related-card img {
+      display: block;
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+    }
+
+    .related-card-body {
+      padding: 18px;
+    }
+
+    .related-card-label {
+      color: #278f8e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .related-card h3 {
+      color: #142b40;
+      font-size: 18px;
+      line-height: 1.45;
+      margin: 10px 0;
+    }
+
+    .related-card p {
+      color: #65727d;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .related-card a {
+      color: #278f8e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .related-card a:hover {
+      text-decoration: underline;
+    }
+
+    .related-empty {
+      color: #718096;
+      font-size: 14px;
+    }
+
     .detail-error {
       text-align: center;
       padding: 60px 24px;
@@ -198,6 +300,14 @@
       .detail-content {
         font-size: 16px;
       }
+
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .related-card img {
+        height: 190px;
+      }
     }
   </style>
 </head>
@@ -206,13 +316,26 @@
 
   <main class="detail-page">
 
-    <a class="detail-back" id="backLink" href="index.html#updates">
+    <a class="detail-back" id="backLink" href="index.html">
       ← Back to Website
     </a>
 
     <article class="detail-article" id="articleContainer">
       <p>Loading content...</p>
     </article>
+
+    <section
+      class="related-section"
+      id="relatedSection"
+      hidden
+      aria-labelledby="relatedHeading"
+    >
+      <h2 class="related-heading" id="relatedHeading">
+        Related Content
+      </h2>
+
+      <div class="related-grid" id="relatedList"></div>
+    </section>
 
     <section class="detail-error" id="articleError" hidden>
       <h1>Content Not Found</h1>
@@ -244,6 +367,12 @@
 
       const backLink =
         document.getElementById("backLink");
+
+      const relatedSection =
+        document.getElementById("relatedSection");
+
+      const relatedList =
+        document.getElementById("relatedList");
 
       function escapeHTML(value) {
         return String(value || "").replace(/[&<>"']/g, function (char) {
@@ -308,6 +437,25 @@
         });
       }
 
+      function createSlug(value) {
+        return String(value || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function getDetailUrl(item) {
+        const params = new URLSearchParams();
+
+        const slug = item.slug || createSlug(item.title);
+
+        if (slug) params.set("slug", slug);
+        if (item.id) params.set("id", item.id);
+
+        return "article.html?" + params.toString();
+      }
+
       function updateMeta(name, content) {
         if (!content) return;
 
@@ -340,6 +488,22 @@
         tag.setAttribute("content", content);
       }
 
+      function updateTwitter(name, content) {
+        if (!content) return;
+
+        let tag = document.querySelector(
+          `meta[name="${name}"]`
+        );
+
+        if (!tag) {
+          tag = document.createElement("meta");
+          tag.name = name;
+          document.head.appendChild(tag);
+        }
+
+        tag.content = content;
+      }
+
       function getSection(type) {
         switch (type) {
           case "update":
@@ -360,12 +524,157 @@
               url: "index.html#gallery"
             };
 
+          case "health":
+            return {
+              label: "Health",
+              url: "index.html#health"
+            };
+
+          case "education":
+            return {
+              label: "Education",
+              url: "index.html#education"
+            };
+
           case "blog":
           default:
             return {
               label: "Article",
               url: "index.html#blogs"
             };
+        }
+      }
+
+      function getSchemaType(type) {
+        switch (type) {
+          case "health":
+            return "MedicalWebPage";
+
+          case "education":
+            return "LearningResource";
+
+          case "gallery":
+            return "ImageGallery";
+
+          default:
+            return "Article";
+        }
+      }
+
+      function addStructuredData(data, description, canonicalUrl, imageUrl) {
+        const schemaType = getSchemaType(data.type);
+
+        const structuredData = {
+          "@context": "https://schema.org",
+          "@type": schemaType,
+          "name": data.title,
+          "headline": data.title,
+          "description": description,
+          "author": {
+            "@type": "Person",
+            "name": "Dr. Hina Murtaza"
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Dr. Hina Murtaza"
+          },
+          "datePublished": data.created_at || undefined,
+          "mainEntityOfPage": canonicalUrl,
+          "image": imageUrl || undefined
+        };
+
+        if (data.type === "education") {
+          structuredData.learningResourceType = "Educational Article";
+          structuredData.inLanguage = "en";
+        }
+
+        if (data.type === "health") {
+          structuredData.inLanguage = "en";
+        }
+
+        const schema = document.createElement("script");
+
+        schema.type = "application/ld+json";
+        schema.textContent = JSON.stringify(structuredData);
+
+        document.head.appendChild(schema);
+      }
+
+      async function loadRelatedContent(client, currentItem) {
+        try {
+          const { data, error } = await client
+            .from("content_items")
+            .select("id,type,title,excerpt,image_url,created_at,slug")
+            .eq("type", currentItem.type)
+            .eq("is_published", true)
+            .neq("id", currentItem.id)
+            .order("created_at", { ascending: false })
+            .limit(3);
+
+          if (error) throw error;
+
+          if (!data || !data.length) {
+            relatedSection.hidden = true;
+            return;
+          }
+
+          relatedList.innerHTML = data.map(function (item) {
+            const imageUrl = safeImageUrl(item.image_url);
+
+            const image = imageUrl
+              ? `
+                <img
+                  src="${escapeHTML(imageUrl)}"
+                  alt="${escapeHTML(item.title)}"
+                  loading="lazy"
+                >
+              `
+              : "";
+
+            const date = formatDate(item.created_at);
+
+            return `
+              <article class="related-card">
+
+                ${image}
+
+                <div class="related-card-body">
+
+                  <span class="related-card-label">
+                    ${escapeHTML(getSection(item.type).label)}
+                  </span>
+
+                  <h3>
+                    ${escapeHTML(item.title)}
+                  </h3>
+
+                  ${
+                    item.excerpt
+                      ? `<p>${escapeHTML(item.excerpt).slice(0, 150)}</p>`
+                      : ""
+                  }
+
+                  ${
+                    date
+                      ? `<p>${escapeHTML(date)}</p>`
+                      : ""
+                  }
+
+                  <a href="${escapeHTML(getDetailUrl(item))}">
+                    Read More →
+                  </a>
+
+                </div>
+
+              </article>
+            `;
+          }).join("");
+
+          relatedSection.hidden = false;
+
+        } catch (error) {
+          console.warn("Related content could not be loaded:", error);
+          relatedSection.hidden = true;
         }
       }
 
@@ -426,18 +735,29 @@
         const section = getSection(data.type);
 
         backLink.href = section.url;
-        backLink.textContent = "← Back to " + section.label + "s";
+        backLink.textContent = "← Back to " + section.label;
 
         document.title =
           title + " | Dr. Hina Murtaza";
 
         updateMeta("description", description);
+        updateMeta("author", "Dr. Hina Murtaza");
+
+        // Canonical URL: use the real slug when available.
+        // If no database slug exists, use the record ID.
+        const canonicalParams = new URLSearchParams();
+
+        if (data.slug) {
+          canonicalParams.set("slug", data.slug);
+        } else {
+          canonicalParams.set("id", data.id);
+        }
 
         const canonicalUrl =
           window.location.origin +
           window.location.pathname +
-          "?slug=" +
-          encodeURIComponent(data.slug || slug || "");
+          "?" +
+          canonicalParams.toString();
 
         let canonicalTag = document.querySelector(
           'link[rel="canonical"]'
@@ -451,22 +771,34 @@
 
         canonicalTag.href = canonicalUrl;
 
+        const imageUrl = safeImageUrl(data.image_url);
+
         updateProperty("og:type", "article");
         updateProperty("og:site_name", "Dr. Hina Murtaza");
         updateProperty("og:title", title);
         updateProperty("og:description", description);
         updateProperty("og:url", canonicalUrl);
 
-        const imageUrl = safeImageUrl(data.image_url);
-
         if (imageUrl) {
           updateProperty("og:image", imageUrl);
         }
 
-        updateMeta(
+        updateProperty(
+          "article:published_time",
+          data.created_at || ""
+        );
+
+        updateTwitter(
           "twitter:card",
           imageUrl ? "summary_large_image" : "summary"
         );
+
+        updateTwitter("twitter:title", title);
+        updateTwitter("twitter:description", description);
+
+        if (imageUrl) {
+          updateTwitter("twitter:image", imageUrl);
+        }
 
         const date = formatDate(data.created_at);
 
@@ -477,6 +809,19 @@
               src="${escapeHTML(imageUrl)}"
               alt="${escapeHTML(data.title)}"
             >
+          `
+          : "";
+
+        const medicalDisclaimer = data.type === "health"
+          ? `
+            <div class="medical-disclaimer">
+              <strong>Medical Disclaimer:</strong>
+              This information is provided for general educational
+              purposes only. It does not replace a personal medical
+              consultation, diagnosis or treatment. Please consult
+              a qualified healthcare professional for advice about
+              your individual health concerns.
+            </div>
           `
           : "";
 
@@ -514,6 +859,8 @@
             ${safeBody(data.body)}
           </div>
 
+          ${medicalDisclaimer}
+
           <footer class="detail-footer">
 
             <p>
@@ -534,35 +881,21 @@
           </footer>
         `;
 
-        // Structured data
-        const structuredData = {
-          "@context": "https://schema.org",
-          "@type": "Article",
-          "headline": data.title,
-          "description": description,
-          "author": {
-            "@type": "Person",
-            "name": "Dr. Hina Murtaza"
-          },
-          "publisher": {
-            "@type": "Person",
-            "name": "Dr. Hina Murtaza"
-          },
-          "datePublished": data.created_at || undefined,
-          "mainEntityOfPage": canonicalUrl,
-          "image": imageUrl || undefined
-        };
+        addStructuredData(
+          data,
+          description,
+          canonicalUrl,
+          imageUrl
+        );
 
-        const schema = document.createElement("script");
-        schema.type = "application/ld+json";
-        schema.textContent = JSON.stringify(structuredData);
-
-        document.head.appendChild(schema);
+        // Load other published content from the same category.
+        await loadRelatedContent(client, data);
 
       } catch (error) {
         console.error("Content loading error:", error);
 
         container.hidden = true;
+        relatedSection.hidden = true;
         errorBox.hidden = false;
       }
     })();
