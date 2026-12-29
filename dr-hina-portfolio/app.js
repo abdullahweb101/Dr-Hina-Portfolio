@@ -1,7 +1,7 @@
-
+```javascript
 /* =========================================================
    DR HINA PORTFOLIO — PUBLIC WEBSITE
-   Dynamic content + separate detail pages
+   Dynamic content + separate Health and Education sections
    ========================================================= */
 
 (() => {
@@ -192,7 +192,6 @@
 
     if (!container || !client) return;
 
-    // Remove an old button if reviews are loaded again
     const oldButton = $("#showMoreReviews");
     if (oldButton) oldButton.remove();
 
@@ -253,8 +252,6 @@
 
       renderReviews();
 
-      // Create Show More / Show Less button only
-      // when there are more than 3 approved reviews.
       if (reviews.length > initialLimit) {
         const button = document.createElement("button");
 
@@ -305,6 +302,7 @@
 
   // Load public website content
   if (client) {
+
     loadItems(
       "update",
       "#updatesList",
@@ -324,6 +322,20 @@
       "#blogsList",
       "ARTICLE",
       "Articles will appear here when published."
+    );
+
+    loadItems(
+      "health",
+      "#healthList",
+      "HEALTH",
+      "Health content will appear here when published."
+    );
+
+    loadItems(
+      "education",
+      "#educationList",
+      "EDUCATION",
+      "Educational resources will appear here when published."
     );
 
     loadItems(
@@ -409,3 +421,4 @@
   }
 
 })();
+```
