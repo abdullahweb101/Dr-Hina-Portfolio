@@ -1,0 +1,674 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>Surgical Case Studies | Dr. Hina Murtaza</title>
+
+  <meta
+    name="description"
+    content="Explore selected, anonymised surgical case studies organised by surgical category and procedure from Dr. Hina Murtaza, Consultant General and Laparoscopic Surgeon in Rawalpindi."
+  >
+
+  <meta name="robots" content="index,follow">
+  <meta name="author" content="Dr. Hina Murtaza">
+  <meta name="theme-color" content="#10243a">
+
+  <link rel="canonical" href="https://dr-hina-portfolio.abdullahweb101.workers.dev/case-studies.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Surgical Case Studies | Dr. Hina Murtaza">
+  <meta
+    property="og:description"
+    content="Educational surgical case information organised by category and procedure."
+  >
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .cases-page {
+      width: min(1150px, calc(100% - 36px));
+      margin: 55px auto 85px;
+    }
+
+    .cases-heading {
+      margin-bottom: 32px;
+    }
+
+    .cases-heading h1 {
+      color: #142b40;
+      font-size: clamp(32px, 5vw, 46px);
+      line-height: 1.2;
+      margin: 8px 0 14px;
+    }
+
+    .cases-heading p {
+      color: #65727d;
+      line-height: 1.8;
+      max-width: 760px;
+    }
+
+    .cases-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      margin-bottom: 25px;
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .cases-breadcrumb a {
+      color: #278f8e;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .cases-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .case-category-card,
+    .case-procedure-card,
+    .case-item-card {
+      background: #fff;
+      border: 1px solid #e1e8e9;
+      border-radius: 15px;
+      padding: 24px;
+      box-shadow: 0 8px 25px rgba(20, 40, 55, .04);
+    }
+
+    .case-category-card,
+    .case-procedure-card {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .case-category-card:hover,
+    .case-procedure-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(20, 40, 55, .08);
+    }
+
+    .case-card-number {
+      color: #278f8e;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      margin-bottom: 14px;
+    }
+
+    .case-category-card h2,
+    .case-procedure-card h2,
+    .case-item-card h2 {
+      color: #142b40;
+      font-size: 21px;
+      line-height: 1.4;
+      margin: 0 0 12px;
+    }
+
+    .case-category-card p,
+    .case-procedure-card p,
+    .case-item-card p {
+      color: #65727d;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .case-card-link {
+      display: inline-block;
+      color: #278f8e;
+      font-weight: 800;
+      text-decoration: none;
+      margin-top: 13px;
+    }
+
+    .case-card-link:hover {
+      text-decoration: underline;
+    }
+
+    .case-item-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .case-item-card img {
+      display: block;
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+    }
+
+    .case-item-body {
+      padding: 22px;
+    }
+
+    .case-item-meta {
+      display: block;
+      color: #278f8e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cases-back {
+      display: inline-flex;
+      margin-bottom: 24px;
+      color: #278f8e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .cases-back:hover {
+      text-decoration: underline;
+    }
+
+    .cases-empty {
+      background: #fff;
+      border: 1px solid #e1e8e9;
+      border-radius: 14px;
+      padding: 28px;
+      color: #65727d;
+      line-height: 1.8;
+      grid-column: 1 / -1;
+    }
+
+    .cases-notice {
+      margin-top: 35px;
+      padding: 18px 20px;
+      border-left: 4px solid #c79c58;
+      border-radius: 8px;
+      background: #f5f8fa;
+      color: #596875;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 850px) {
+      .cases-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .cases-page {
+        margin-top: 30px;
+      }
+
+      .cases-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .case-category-card,
+      .case-procedure-card {
+        padding: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="cases-page">
+
+    <a class="cases-back" href="index.html#cases">
+      ← Back to Website
+    </a>
+
+    <div class="cases-breadcrumb" id="breadcrumbs">
+      <a href="case-studies.html">Case Studies</a>
+    </div>
+
+    <header class="cases-heading">
+      <p class="eyebrow">EDUCATIONAL CASE INFORMATION</p>
+
+      <h1 id="pageTitle">
+        Surgical Case Studies
+      </h1>
+
+      <p id="pageDescription">
+        Explore selected, anonymised educational case summaries
+        organised by surgical category and procedure.
+      </p>
+    </header>
+
+    <div class="cases-grid" id="casesContent">
+      <div class="cases-empty">
+        Loading case studies...
+      </div>
+    </div>
+
+    <div class="cases-notice">
+      <strong>Important information:</strong>
+      Case summaries are shared for educational and professional
+      information only. Patient confidentiality and appropriate
+      consent must be maintained. Published information does not
+      replace an individual medical consultation or treatment advice.
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    (async function () {
+      "use strict";
+
+      const content = document.getElementById("casesContent");
+      const pageTitle = document.getElementById("pageTitle");
+      const pageDescription = document.getElementById("pageDescription");
+      const breadcrumbs = document.getElementById("breadcrumbs");
+
+      const CATEGORY_DESCRIPTIONS = {
+        "General Surgery":
+          "Selected educational cases involving general surgical procedures.",
+
+        "Laparoscopic Surgery":
+          "Selected educational cases involving minimally invasive surgical procedures.",
+
+        "Gallbladder Surgery":
+          "Educational cases involving gallbladder and biliary procedures.",
+
+        "Hernia Surgery":
+          "Educational cases involving abdominal wall, inguinal and other hernia procedures.",
+
+        "Appendix Surgery":
+          "Selected educational cases involving appendicectomy and related procedures.",
+
+        "Breast Surgery":
+          "Selected educational cases involving breast surgical procedures.",
+
+        "Thyroid Surgery":
+          "Selected educational cases involving thyroid surgical procedures.",
+
+        "Other Surgical Procedures":
+          "Other selected educational surgical cases."
+      };
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function safeImageUrl(value) {
+        if (!value) return "";
+
+        try {
+          const url = new URL(value, window.location.origin);
+
+          if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+          ) {
+            return "";
+          }
+
+          return url.href;
+
+        } catch {
+          return "";
+        }
+      }
+
+      function createSlug(value) {
+        return String(value || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function detailUrl(item) {
+        const params = new URLSearchParams();
+
+        const slug = item.slug || createSlug(item.title);
+
+        if (slug) params.set("slug", slug);
+        if (item.id) params.set("id", item.id);
+
+        return "article.html?" + params.toString();
+      }
+
+      function showError(message) {
+        content.innerHTML = `
+          <div class="cases-empty">
+            ${escapeHTML(message)}
+          </div>
+        `;
+      }
+
+      function updateBreadcrumbs(category, procedure) {
+        let html = `
+          <a href="case-studies.html">Case Studies</a>
+        `;
+
+        if (category) {
+          const categoryUrl =
+            "case-studies.html?category=" +
+            encodeURIComponent(category);
+
+          html += `
+            <span>›</span>
+            ${
+              procedure
+                ? `<a href="${escapeHTML(categoryUrl)}">${escapeHTML(category)}</a>`
+                : `<strong>${escapeHTML(category)}</strong>`
+            }
+          `;
+        }
+
+        if (procedure) {
+          html += `
+            <span>›</span>
+            <strong>${escapeHTML(procedure)}</strong>
+          `;
+        }
+
+        breadcrumbs.innerHTML = html;
+      }
+
+      function renderCategories(items) {
+        const grouped = new Map();
+
+        items.forEach((item) => {
+          const category = String(
+            item.case_category || ""
+          ).trim();
+
+          const procedure = String(
+            item.procedure_name || ""
+          ).trim();
+
+          if (!category || !procedure) return;
+
+          if (!grouped.has(category)) {
+            grouped.set(category, new Set());
+          }
+
+          grouped.get(category).add(procedure);
+        });
+
+        const categories = Array.from(grouped.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]));
+
+        if (!categories.length) {
+          showError(
+            "No categorised case studies have been published yet. Please check back later."
+          );
+          return;
+        }
+
+        pageTitle.textContent = "Surgical Case Studies";
+
+        pageDescription.textContent =
+          "Browse educational case information by surgical category and procedure.";
+
+        updateBreadcrumbs("", "");
+
+        content.innerHTML = categories.map(([category, procedures], index) => {
+          const count = procedures.size;
+
+          const description =
+            CATEGORY_DESCRIPTIONS[category] ||
+            "Selected educational cases in this surgical category.";
+
+          const url =
+            "case-studies.html?category=" +
+            encodeURIComponent(category);
+
+          return `
+            <article class="case-category-card">
+
+              <div class="case-card-number">
+                CATEGORY ${(index + 1).toString().padStart(2, "0")}
+              </div>
+
+              <h2>${escapeHTML(category)}</h2>
+
+              <p>${escapeHTML(description)}</p>
+
+              <p>
+                ${count} ${count === 1 ? "procedure" : "procedures"}
+              </p>
+
+              <a
+                class="case-card-link"
+                href="${escapeHTML(url)}"
+              >
+                Explore Procedures →
+              </a>
+
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderProcedures(items, category) {
+        const filtered = items.filter((item) => {
+          return (
+            String(item.case_category || "").trim() === category &&
+            String(item.procedure_name || "").trim()
+          );
+        });
+
+        const grouped = new Map();
+
+        filtered.forEach((item) => {
+          const procedure = String(
+            item.procedure_name
+          ).trim();
+
+          if (!grouped.has(procedure)) {
+            grouped.set(procedure, []);
+          }
+
+          grouped.get(procedure).push(item);
+        });
+
+        const procedures = Array.from(grouped.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]));
+
+        if (!procedures.length) {
+          showError(
+            "No published procedures are available in this category yet."
+          );
+          return;
+        }
+
+        pageTitle.textContent = category;
+
+        pageDescription.textContent =
+          CATEGORY_DESCRIPTIONS[category] ||
+          "Browse published procedures in this category.";
+
+        updateBreadcrumbs(category, "");
+
+        content.innerHTML = procedures.map(([procedure, cases], index) => {
+          const url =
+            "case-studies.html?category=" +
+            encodeURIComponent(category) +
+            "&procedure=" +
+            encodeURIComponent(procedure);
+
+          return `
+            <article class="case-procedure-card">
+
+              <div class="case-card-number">
+                PROCEDURE ${(index + 1).toString().padStart(2, "0")}
+              </div>
+
+              <h2>${escapeHTML(procedure)}</h2>
+
+              <p>
+                ${cases.length}
+                ${cases.length === 1 ? "published case" : "published cases"}
+              </p>
+
+              <a
+                class="case-card-link"
+                href="${escapeHTML(url)}"
+              >
+                View Cases →
+              </a>
+
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderCases(items, category, procedure) {
+        const filtered = items.filter((item) => {
+          return (
+            String(item.case_category || "").trim() === category &&
+            String(item.procedure_name || "").trim() === procedure
+          );
+        });
+
+        if (!filtered.length) {
+          showError(
+            "No published cases are available for this procedure yet."
+          );
+          return;
+        }
+
+        pageTitle.textContent = procedure;
+
+        pageDescription.textContent =
+          "Selected educational case summaries for " +
+          procedure +
+          ".";
+
+        updateBreadcrumbs(category, procedure);
+
+        content.innerHTML = filtered.map((item, index) => {
+          const imageUrl = safeImageUrl(item.image_url);
+
+          const image = imageUrl
+            ? `
+              <img
+                src="${escapeHTML(imageUrl)}"
+                alt="${escapeHTML(item.title)}"
+                loading="lazy"
+              >
+            `
+            : "";
+
+          const url = detailUrl(item);
+
+          return `
+            <article class="case-item-card">
+
+              ${image}
+
+              <div class="case-item-body">
+
+                <span class="case-item-meta">
+                  CASE ${(index + 1).toString().padStart(2, "0")}
+                </span>
+
+                <h2>${escapeHTML(item.title)}</h2>
+
+                ${
+                  item.excerpt
+                    ? `<p>${escapeHTML(item.excerpt).slice(0, 220)}</p>`
+                    : ""
+                }
+
+                <a
+                  class="case-card-link"
+                  href="${escapeHTML(url)}"
+                >
+                  View Case Details →
+                </a>
+
+              </div>
+
+            </article>
+          `;
+        }).join("");
+      }
+
+      async function start() {
+        try {
+          if (
+            !window.SUPABASE_URL ||
+            !window.SUPABASE_ANON_KEY ||
+            !window.supabase
+          ) {
+            throw new Error(
+              "The case study service is temporarily unavailable."
+            );
+          }
+
+          const client = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_ANON_KEY
+          );
+
+          const params = new URLSearchParams(
+            window.location.search
+          );
+
+          const category = params.get("category");
+          const procedure = params.get("procedure");
+
+          const { data, error } = await client
+            .from("content_items")
+            .select(
+              "id,type,title,excerpt,image_url,created_at,slug,case_category,procedure_name"
+            )
+            .eq("type", "case")
+            .eq("is_published", true)
+            .order("created_at", {
+              ascending: false
+            });
+
+          if (error) throw error;
+
+          const items = data || [];
+
+          if (procedure && category) {
+            renderCases(items, category, procedure);
+
+          } else if (category) {
+            renderProcedures(items, category);
+
+          } else {
+            renderCategories(items);
+          }
+
+        } catch (error) {
+          console.error(
+            "Case studies could not be loaded:",
+            error
+          );
+
+          showError(
+            error.message ||
+            "Case studies could not be loaded right now."
+          );
+        }
+      }
+
+      start();
+
+    })();
+  </script>
+
+</body>
+</html>
