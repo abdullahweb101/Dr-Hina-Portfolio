@@ -265,6 +265,76 @@
       min-width: 170px;
     }
 
+
+    /* FEATURED IMAGE PICKER — keep the native file dialog clickable */
+    .featured-image-upload {
+      position: relative;
+      display: block;
+      width: 100%;
+      margin: 8px 0 14px;
+      padding: 16px;
+      border: 1px dashed #3d9b98;
+      border-radius: 7px;
+      background: #f5f8fa;
+      pointer-events: auto;
+    }
+
+    .featured-image-upload input[type="file"] {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0,0,0,0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .featured-image-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 43px;
+      padding: 11px 17px;
+      border-radius: 5px;
+      background: #3d9b98;
+      color: #fff !important;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+    }
+
+    .featured-image-button:hover {
+      background: #317f7d;
+    }
+
+    .featured-image-name {
+      display: block;
+      margin-top: 9px;
+      color: #465b6c;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .case-fields {
+      margin: 16px 0;
+      padding: 16px;
+      border: 1px solid #e2e9ee;
+      border-radius: 7px;
+      background: #f8fbfc;
+    }
+
+    .case-fields label {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #465b6c;
+    }
+
     /* SIDEBAR */
 
     .admin-nav {
@@ -753,7 +823,7 @@
             <input type="hidden" id="editingId">
 
             <label for="contentType">Content Type</label>
-            <select id="contentType" required>
+            <select id="contentType" required onchange="document.getElementById('caseFields').hidden = this.value !== 'case'">
               <option value="blog">Article / Blog</option>
               <option value="health">Health</option>
               <option value="education">Education</option>
@@ -763,8 +833,8 @@
               <option value="gallery">Gallery</option>
             </select>
 
-            <!-- CASE STUDY CLASSIFICATION -->
-            <div id="caseFields" hidden>
+            <div id="caseFields" class="case-fields" hidden>
+              <p><strong>Case Study Classification</strong></p>
               <label for="caseCategory">Surgical Category</label>
               <select id="caseCategory">
                 <option value="">Select surgical category</option>
@@ -777,15 +847,10 @@
                 <option value="Thyroid Surgery">Thyroid Surgery</option>
                 <option value="Other Surgical Procedures">Other Surgical Procedures</option>
               </select>
-
               <label for="procedureName">Procedure Name</label>
               <input id="procedureName" type="text" maxlength="180"
                 placeholder="e.g. Total Thyroidectomy">
-
-              <small class="admin-muted">
-                Select the surgical category and enter the exact procedure name
-                for this case study.
-              </small>
+              <small class="admin-muted">Choose the category and enter the exact procedure name.</small>
             </div>
 
             <label for="contentTitle">Article Title</label>
@@ -836,10 +901,23 @@
             </section>
 
             <label for="contentImage">Featured Image</label>
-            <input id="contentImage" type="file"
-              accept="image/png,image/jpeg,image/webp">
-
-            <small class="admin-muted">JPG, PNG or WebP. Maximum 5 MB.</small>
+            <div class="featured-image-upload">
+              <input
+                id="contentImage"
+                name="contentImage"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                aria-describedby="imageUploadHelp imageSelectionName"
+                onchange="document.getElementById('imageSelectionName').textContent = this.files && this.files.length ? 'Selected: ' + this.files[0].name : 'No image selected.'"
+              >
+              <label class="featured-image-button" for="contentImage">
+                Choose Image
+              </label>
+              <small class="admin-muted" id="imageUploadHelp">
+                Select a JPG, PNG or WebP image. Maximum file size: 5 MB.
+              </small>
+              <span class="featured-image-name" id="imageSelectionName" aria-live="polite">No image selected.</span>
+            </div>
             <div id="currentImage"></div>
 
             <label class="check-row">
