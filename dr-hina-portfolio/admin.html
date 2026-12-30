@@ -763,6 +763,31 @@
               <option value="gallery">Gallery</option>
             </select>
 
+            <!-- CASE STUDY CLASSIFICATION -->
+            <div id="caseFields" hidden>
+              <label for="caseCategory">Surgical Category</label>
+              <select id="caseCategory">
+                <option value="">Select surgical category</option>
+                <option value="General Surgery">General Surgery</option>
+                <option value="Laparoscopic Surgery">Laparoscopic Surgery</option>
+                <option value="Gallbladder Surgery">Gallbladder Surgery</option>
+                <option value="Hernia Surgery">Hernia Surgery</option>
+                <option value="Appendix Surgery">Appendix Surgery</option>
+                <option value="Breast Surgery">Breast Surgery</option>
+                <option value="Thyroid Surgery">Thyroid Surgery</option>
+                <option value="Other Surgical Procedures">Other Surgical Procedures</option>
+              </select>
+
+              <label for="procedureName">Procedure Name</label>
+              <input id="procedureName" type="text" maxlength="180"
+                placeholder="e.g. Total Thyroidectomy">
+
+              <small class="admin-muted">
+                Select the surgical category and enter the exact procedure name
+                for this case study.
+              </small>
+            </div>
+
             <label for="contentTitle">Article Title</label>
             <input id="contentTitle" type="text" maxlength="180"
               placeholder="Enter your article title" required>
