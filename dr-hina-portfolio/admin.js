@@ -1,9 +1,8 @@
-
 /* =========================================================
    DR HINA PORTFOLIO — COMPLETE ADMIN DASHBOARD
    Authentication + Content + Reviews + Appointments
    Patient Inquiries + Clinic Settings + Calendar
-   Health + Education Content Support
+   Health + Education + Categorised Case Studies
    ========================================================= */
 
 (() => {
@@ -93,18 +92,19 @@
   }
 
   function contentTypeLabel(type) {
-  const labels = {
-    update: "News / Update",
-    case: "Case Study",
-    blog: "Article / Blog",
-    gallery: "Gallery",
-    health: "Health",
-    education: "Education",
-    service: "Detailed Service"
-  };
+    const labels = {
+      update: "News / Update",
+      case: "Case Study",
+      blog: "Article / Blog",
+      gallery: "Gallery",
+      health: "Health",
+      education: "Education",
+      service: "Detailed Service"
+    };
 
-  return labels[type] || "Content";
-}
+    return labels[type] || "Content";
+  }
+
   function cleanHTML(html) {
     if (window.DOMPurify) {
       return window.DOMPurify.sanitize(html, {
@@ -155,6 +155,58 @@
       month: "short",
       year: "numeric"
     });
+  }
+
+  /* =========================================================
+     CASE STUDY CATEGORY + PROCEDURE FIELDS
+     ========================================================= */
+
+  function toggleCaseFields() {
+    const typeField = $("contentType");
+    const caseFields = $("caseFields");
+
+    if (!typeField || !caseFields) return;
+
+    const isCase = typeField.value === "case";
+
+    caseFields.hidden = !isCase;
+
+    const categoryField = $("caseCategory");
+    const procedureField = $("procedureName");
+
+    if (categoryField) {
+      categoryField.required = isCase;
+    }
+
+    if (procedureField) {
+      procedureField.required = isCase;
+    }
+  }
+
+  function getCaseMetadataHTML(item) {
+    if (item.type !== "case") return "";
+
+    const category = item.case_category
+      ? escapeHTML(item.case_category)
+      : "Category not assigned";
+
+    const procedure = item.procedure_name
+      ? escapeHTML(item.procedure_name)
+      : "Procedure not assigned";
+
+    return `
+      <div class="case-admin-metadata">
+        <p>
+          <strong>Category:</strong>
+          ${category}
+        </p>
+
+        <p>
+          <strong>Procedure:</strong>
+          ${procedure}
+        </p>
+      </div>
+    `;
   }
 
   /* =========================================================
@@ -444,6 +496,8 @@
                alt="${escapeHTML(item.title)}"></p>`
           : "";
 
+        const caseMetadata = getCaseMetadataHTML(item);
+
         return `
           <article class="admin-content-item">
             <h3>${escapeHTML(item.title)}</h3>
@@ -455,6 +509,8 @@
               ${escapeHTML(status)} ·
               ${escapeHTML(formatDate(item.created_at))}
             </small>
+
+            ${caseMetadata}
 
             ${image}
 
@@ -488,6 +544,16 @@
 
     $("contentSlug").dataset.edited = "";
     currentImageUrl = "";
+
+    if ($("caseCategory")) {
+      $("caseCategory").value = "";
+    }
+
+    if ($("procedureName")) {
+      $("procedureName").value = "";
+    }
+
+    toggleCaseFields();
 
     message($("contentMessage"), "");
   }
@@ -546,8 +612,40 @@
 
     try {
       const title = $("contentTitle").value.trim();
+      const contentType = $("contentType").value;
 
-      if (!title) throw new Error("Please enter an article title.");
+      if (!title) {
+        throw new Error("Please enter an article title.");
+      }
+
+      /*
+       * Case study fields are required only for case content.
+       * Existing records are not automatically assigned categories.
+       */
+      let caseCategory = null;
+      let procedureName = null;
+
+      if (contentType === "case") {
+        caseCategory = $("caseCategory")
+          ? $("caseCategory").value.trim()
+          : "";
+
+        procedureName = $("procedureName")
+          ? $("procedureName").value.trim()
+          : "";
+
+        if (!caseCategory) {
+          throw new Error(
+            "Please select a surgical category for this case study."
+          );
+        }
+
+        if (!procedureName) {
+          throw new Error(
+            "Please enter the procedure name for this case study."
+          );
+        }
+      }
 
       const body = quill ? quill.root.innerHTML : "";
       const plainBody = quill ? quill.getText().trim() : "";
@@ -558,13 +656,15 @@
 
       const slug = slugify($("contentSlug").value || title);
 
-      if (!slug) throw new Error("Please enter a valid article URL slug.");
+      if (!slug) {
+        throw new Error("Please enter a valid article URL slug.");
+      }
 
       const file = $("contentImage").files[0];
       const imageUrl = await uploadImage(file);
 
       const record = {
-        type: $("contentType").value,
+        type: contentType,
         title,
         excerpt: $("contentExcerpt").value.trim(),
         body,
@@ -576,6 +676,12 @@
           $("seoDescription").value.trim() ||
           $("contentExcerpt").value.trim(),
         slug,
+
+        // Case Studies hierarchy fields.
+        // Non-case content receives null values.
+        case_category: caseCategory,
+        procedure_name: procedureName,
+
         updated_at: new Date().toISOString()
       };
 
@@ -644,6 +750,17 @@
       $("contentSlug").value = data.slug || "";
       $("contentSlug").dataset.edited = "true";
       $("publishNow").checked = data.is_published === true;
+
+      // Restore Case Study category and procedure.
+      if ($("caseCategory")) {
+        $("caseCategory").value = data.case_category || "";
+      }
+
+      if ($("procedureName")) {
+        $("procedureName").value = data.procedure_name || "";
+      }
+
+      toggleCaseFields();
 
       currentImageUrl = data.image_url || "";
 
@@ -1590,6 +1707,9 @@
     $("resetEditorButton").addEventListener("click", clearForm);
     $("refreshContentButton").addEventListener("click", loadManage);
 
+    // Show or hide Case Study fields when content type changes.
+    $("contentType").addEventListener("change", toggleCaseFields);
+
     $("previewButton").addEventListener("click", () => {
       const html = quill ? quill.root.innerHTML : "";
       $("previewContent").innerHTML = cleanHTML(html);
@@ -1749,6 +1869,9 @@
       initSupabase();
       initEditor();
       bindEvents();
+
+      // Set correct initial visibility for Case Study fields.
+      toggleCaseFields();
 
       // Require a fresh admin login when opening this dashboard.
       const { error } = await db.auth.signOut();
