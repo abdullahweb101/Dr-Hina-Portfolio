@@ -266,9 +266,8 @@
     }
 
 
-    /* FEATURED IMAGE PICKER — keep the native file dialog clickable */
+    /* FEATURED IMAGE PICKER — use the browser's real file control */
     .featured-image-upload {
-      position: relative;
       display: block;
       width: 100%;
       margin: 8px 0 14px;
@@ -276,39 +275,26 @@
       border: 1px dashed #3d9b98;
       border-radius: 7px;
       background: #f5f8fa;
-      pointer-events: auto;
     }
 
     .featured-image-upload input[type="file"] {
-      position: absolute !important;
-      width: 1px !important;
-      height: 1px !important;
-      padding: 0 !important;
-      margin: -1px !important;
-      overflow: hidden !important;
-      clip: rect(0,0,0,0) !important;
-      white-space: nowrap !important;
-      border: 0 !important;
-    }
-
-    .featured-image-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 43px;
-      padding: 11px 17px;
+      display: block !important;
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 42px;
+      padding: 8px !important;
+      margin: 0 0 8px !important;
+      overflow: visible !important;
+      clip: auto !important;
+      white-space: normal !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+      border: 1px solid #cbd7df !important;
       border-radius: 5px;
-      background: #3d9b98;
-      color: #fff !important;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      pointer-events: auto;
-      user-select: none;
-    }
-
-    .featured-image-button:hover {
-      background: #317f7d;
+      background: #fff;
     }
 
     .featured-image-name {
@@ -906,15 +892,12 @@
                 id="contentImage"
                 name="contentImage"
                 type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                 aria-describedby="imageUploadHelp imageSelectionName"
                 onchange="document.getElementById('imageSelectionName').textContent = this.files && this.files.length ? 'Selected: ' + this.files[0].name : 'No image selected.'"
               >
-              <label class="featured-image-button" for="contentImage">
-                Choose Image
-              </label>
               <small class="admin-muted" id="imageUploadHelp">
-                Select a JPG, PNG or WebP image. Maximum file size: 5 MB.
+                Click the browser's Choose File button and select a JPG, PNG or WebP image. Maximum file size: 5 MB.
               </small>
               <span class="featured-image-name" id="imageSelectionName" aria-live="polite">No image selected.</span>
             </div>
